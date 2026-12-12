@@ -1,0 +1,60 @@
+# ---------------------------------------------------------------------------
+# Android / Gradle
+# ---------------------------------------------------------------------------
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
+
+# Local SDK path and machine-specific settings
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+captures/
+.fleet/
+
+# Native build
+.externalNativeBuild/
+.cxx/
+
+# Build outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.hprof
+*.log
+output/
+
+# Signing material (never commit keys or their passwords)
+*.jks
+*.keystore
+!debug.keystore
+keystore.properties
+signing.properties
+
+# Kotlin / KSP generated caches
+.kotlin/
+
+# ---------------------------------------------------------------------------
+# OS / editor
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+
+# ---------------------------------------------------------------------------
+# Project reference material
+# ---------------------------------------------------------------------------
+# Design references, sample screenshots and font source bundles.
+# Not needed to build the widget; kept out of the repository.
+references/

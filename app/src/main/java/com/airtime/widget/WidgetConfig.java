@@ -1,0 +1,227 @@
+package com.airtime.widget;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+/** Per widget settings, falling back to the settings chosen in the app. */
+public final class WidgetConfig {
+
+    public static final int TONE_AUTO = 0;
+    public static final int TONE_LIGHT = 1;
+    public static final int TONE_DARK = 2;
+
+    public static final int LANG_ZH = 0;
+    public static final int LANG_EN = 1;
+
+    public static final int DATE_TOP = 0;
+    public static final int DATE_BOTTOM = 1;
+
+    public static final int FORMAT_YMD = 0;
+    public static final int FORMAT_MD = 1;
+    public static final int FORMAT_DMY = 2;
+    public static final int FORMAT_DM = 3;
+
+    /** Use the background that belongs to the selected style. */
+    public static final int COLOR_AUTO = Integer.MIN_VALUE;
+
+    private static final String PREFS = "airtime";
+    private static final String STUDIO = "studio.";
+    private static final String SCHEMA = "schema";
+    private static final int SCHEMA_VERSION = 3;
+
+    public int style = Style.LIGHT.ordinal();
+    public int font = Font.SYSTEM.ordinal();
+    public int language = LANG_ZH;
+    public boolean h24 = true;
+    public boolean seconds = false;
+    public boolean showDate = true;
+    public boolean showWeekday = true;
+    public boolean duo = false;
+    public int datePosition = DATE_TOP;
+    public int dateFormat = FORMAT_YMD;
+    public int tone = TONE_AUTO;
+    public int bgColor = COLOR_AUTO;
+    public String label = "";
+
+    public int resolveBackground() {
+        return bgColor == COLOR_AUTO ? Style.of(style).background : bgColor;
+    }
+
+    public boolean isLightText() {
+        return isLightText(Style.of(style));
+    }
+
+    public boolean isLightText(Style style) {
+        int resolved = tone;
+        if (resolved == TONE_AUTO) {
+            int background = bgColor == COLOR_AUTO ? style.background : bgColor;
+            if (Color.alpha(background) < 40) {
+                resolved = TONE_LIGHT;
+            } else {
+                resolved = Color.luminance(background) < 0.5f ? TONE_LIGHT : TONE_DARK;
+            }
+        }
+        return resolved == TONE_LIGHT;
+    }
+
+    public String dateText() {
+        boolean english = language == LANG_EN;
+        String pattern;
+        Locale locale = english ? Locale.US : Locale.SIMPLIFIED_CHINESE;
+        switch (dateFormat) {
+            case FORMAT_MD:
+                pattern = english ? "MM/dd" : "M月d日";
+                break;
+            case FORMAT_DMY:
+                pattern = "d MMMM yyyy";
+                locale = Locale.US;
+                break;
+            case FORMAT_DM:
+                pattern = "d MMMM";
+                locale = Locale.US;
+                break;
+            default:
+                pattern = english ? "yyyy/MM/dd" : "yyyy年M月d日";
+                break;
+        }
+        return new SimpleDateFormat(pattern, locale).format(new Date());
+    }
+
+    public String weekdayText() {
+        Locale locale = language == LANG_EN ? Locale.US : Locale.SIMPLIFIED_CHINESE;
+        return new SimpleDateFormat("EEEE", locale).format(new Date());
+    }
+
+    public WidgetConfig copy() {
+        WidgetConfig c = new WidgetConfig();
+        c.style = style;
+        c.font = font;
+        c.language = language;
+        c.h24 = h24;
+        c.seconds = seconds;
+        c.showDate = showDate;
+        c.showWeekday = showWeekday;
+        c.duo = duo;
+        c.datePosition = datePosition;
+        c.dateFormat = dateFormat;
+        c.tone = tone;
+        c.bgColor = bgColor;
+        c.label = label;
+        return c;
+    }
+
+    public static WidgetConfig load(Context context, int widgetId) {
+        migrate(context);
+        SharedPreferences p = prefs(context);
+        String prefix = "w" + widgetId + ".";
+        if (!p.contains(prefix + "style")) {
+            return loadStudio(context);
+        }
+        return read(p, prefix);
+    }
+
+    /** Whether this widget already has its own copied settings. */
+    public static boolean exists(Context context, int widgetId) {
+        return prefs(context).contains("w" + widgetId + ".style");
+    }
+
+    public static WidgetConfig loadStudio(Context context) {
+        migrate(context);
+        return read(prefs(context), STUDIO);
+    }
+
+    public void save(Context context, int widgetId) {
+        write(prefs(context).edit(), "w" + widgetId + ".").apply();
+    }
+
+    public void saveStudio(Context context) {
+        write(prefs(context).edit(), STUDIO).apply();
+    }
+
+    public static void forget(Context context, int widgetId) {
+        SharedPreferences p = prefs(context);
+        String prefix = "w" + widgetId + ".";
+        SharedPreferences.Editor editor = p.edit();
+        for (String key : p.getAll().keySet()) {
+            if (key.startsWith(prefix)) {
+                editor.remove(key);
+            }
+        }
+        editor.apply();
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    /**
+     * Upgrades saved face indexes: the old six faces became five, and paper and
+     * duo were dropped. A widget that used the duo face keeps its accent minute
+     * through the new two tone switch.
+     */
+    private static void migrate(Context context) {
+        SharedPreferences p = prefs(context);
+        int version = p.getInt(SCHEMA, 0);
+        if (version >= SCHEMA_VERSION) {
+            return;
+        }
+        SharedPreferences.Editor editor = p.edit();
+        for (String key : p.getAll().keySet()) {
+            if (!key.equals(STUDIO + "style") && !(key.startsWith("w") && key.endsWith(".style"))) {
+                continue;
+            }
+            int value = p.getInt(key, 0);
+            if (version < 2) {
+                value = value <= 1 ? value : value <= 3 ? 2 : value == 4 ? 3 : 0;
+            }
+            String prefix = key.substring(0, key.length() - "style".length());
+            editor.putInt(key, value <= 1 ? 0 : value <= 3 ? 1 : 2);
+            if (value == 3) {
+                editor.putBoolean(prefix + "duo", true);
+            }
+        }
+        editor.putInt(SCHEMA, SCHEMA_VERSION).apply();
+    }
+
+    private static WidgetConfig read(SharedPreferences p, String prefix) {
+        WidgetConfig c = new WidgetConfig();
+        c.style = p.getInt(prefix + "style", c.style);
+        c.font = p.getInt(prefix + "font", c.font);
+        c.language = p.getInt(prefix + "language", c.language);
+        c.h24 = p.getBoolean(prefix + "h24", c.h24);
+        c.seconds = p.getBoolean(prefix + "seconds", c.seconds);
+        c.showDate = p.getBoolean(prefix + "showDate", c.showDate);
+        c.showWeekday = p.getBoolean(prefix + "showWeekday", c.showWeekday);
+        c.duo = p.getBoolean(prefix + "duo", c.duo);
+        c.datePosition = p.getInt(prefix + "datePosition", c.datePosition);
+        c.dateFormat = p.getInt(prefix + "dateFormat", c.dateFormat);
+        c.tone = p.getInt(prefix + "tone", c.tone);
+        c.bgColor = p.getInt(prefix + "bgColor", c.bgColor);
+        String label = p.getString(prefix + "label", c.label);
+        c.label = label == null ? "" : label;
+        return c;
+    }
+
+    private SharedPreferences.Editor write(SharedPreferences.Editor editor, String prefix) {
+        return editor
+                .putInt(SCHEMA, SCHEMA_VERSION)
+                .putInt(prefix + "style", style)
+                .putInt(prefix + "font", font)
+                .putInt(prefix + "language", language)
+                .putBoolean(prefix + "h24", h24)
+                .putBoolean(prefix + "seconds", seconds)
+                .putBoolean(prefix + "showDate", showDate)
+                .putBoolean(prefix + "showWeekday", showWeekday)
+                .putBoolean(prefix + "duo", duo)
+                .putInt(prefix + "datePosition", datePosition)
+                .putInt(prefix + "dateFormat", dateFormat)
+                .putInt(prefix + "tone", tone)
+                .putInt(prefix + "bgColor", bgColor)
+                .putString(prefix + "label", label);
+    }
+}

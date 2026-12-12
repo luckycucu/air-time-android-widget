@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="app_bg">#F4F7FC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_alt">#EDF2FA</color>
+    <color name="ink">#0A1526</color>
+    <color name="muted">#68758B</color>
+    <color name="accent">#1668FF</color>
+    <color name="accent_ink">#FFFFFF</color>
+    <color name="accent_soft">#E4EEFF</color>
+    <color name="accent_on_dark">#7FB2FF</color>
+    <color name="hero_bg">#0B1E33</color>
+    <color name="hero_ink">#F2F7FF</color>
+    <color name="hero_muted">#8FA6C0</color>
+</resources>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AirTime</string>
+    <string name="power_note">零权限 · 无后台 · 系统时钟驱动</string>
+
+    <string name="style_light">晨光</string>
+    <string name="style_twoline">双行</string>
+    <string name="style_huge">巨幕</string>
+
+    <string name="widget_2x3_name">AirTime 2×3</string>
+    <string name="widget_4x2_name">AirTime 4×2</string>
+    <string name="widget_4x4_name">AirTime 4×3</string>
+    <string name="widget_desc_2x3">极简时钟 · 2×3</string>
+    <string name="widget_desc_4x2">极简时钟 · 4×2</string>
+    <string name="widget_desc_4x4">极简时钟 · 4×3</string>
+
+    <string name="section_type">语言与字体</string>
+    <string name="section_display">展示</string>
+    <string name="section_background">背景颜色</string>
+    <string name="section_text">文字颜色</string>
+
+    <string name="opt_language">语言</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="opt_font">数字字体</string>
+
+    <string name="font_system">系统</string>
+    <string name="font_outfit">Outfit</string>
+    <string name="font_nunito">Nunito</string>
+    <string name="font_barlow">Barlow</string>
+    <string name="font_rubik">Rubik</string>
+    <string name="font_space">Space</string>
+    <string name="font_bahiana">Bahiana</string>
+    <string name="font_jetbrains">JetBrains</string>
+
+    <string name="opt_24h">24 小时制</string>
+    <string name="opt_seconds">显示秒</string>
+    <string name="opt_duo">双色</string>
+    <string name="opt_date">日期</string>
+    <string name="opt_weekday">星期</string>
+    <string name="opt_date_position">日期位置</string>
+    <string name="date_pos_top">上</string>
+    <string name="date_pos_bottom">下</string>
+    <string name="opt_date_format">日期格式</string>
+    <string name="fmt_ymd">年月日</string>
+    <string name="fmt_md">月日</string>
+    <string name="fmt_dmy">日月年</string>
+    <string name="fmt_dm">日月</string>
+
+    <string name="tone_auto">自动</string>
+    <string name="tone_light">浅色</string>
+    <string name="tone_dark">深色</string>
+
+    <string name="label_hint">标签</string>
+    <string name="label_placeholder">可选，例如 北京</string>
+
+    <string name="bg_auto">自动</string>
+    <string name="bg_custom">自定义</string>
+    <string name="bg_transparent">透明</string>
+    <string name="bg_summary_auto">自动 · 跟随样式</string>
+    <string name="bg_summary_transparent">透明背景</string>
+    <string name="bg_dialog_title">自定义背景颜色</string>
+    <string name="bg_hue">色相</string>
+    <string name="bg_saturation">饱和度</string>
+    <string name="bg_brightness">亮度</string>
+    <string name="bg_reset">恢复自动</string>
+    <string name="action_apply">应用</string>
+
+    <string name="action_pin">添加到桌面</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_close">关闭</string>
+    <string name="config_title">编辑小组件</string>
+    <string name="config_subtitle">选择样式、语言与字体</string>
+    <string name="pin_hint">若桌面不支持一键添加，请长按桌面空白处 → 小组件 → AirTime</string>
+    <string name="pin_unsupported">当前桌面不支持一键添加，请长按桌面空白处 → 小组件 → AirTime</string>
+</resources>
