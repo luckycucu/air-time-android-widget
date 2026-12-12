@@ -9,11 +9,13 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
+import android.widget.TextView;
 
 /**
  * Builds the widget views. No service, no alarm and no periodic update: the
@@ -30,6 +32,8 @@ public final class WidgetRenderer {
     private static final float SECONDS_OF_TIME = 0.24f;
     /** How far the giant face squeezes its digits before it shrinks them instead. */
     private static final float MIN_SQUEEZE = 0.3f;
+    /** Padding the date row keeps on the side facing the clock. */
+    private static final float DATE_ROW_GAP_DP = 3f;
 
     private WidgetRenderer() {
     }
@@ -103,13 +107,24 @@ public final class WidgetRenderer {
         float dateSp = fitDateSize(context, config,
                 clamp(base * 0.055f + 5f, 9.5f, 16f), availW);
         boolean dated = config.showDate || config.showWeekday;
-        int gap = Math.round(3f * density);
+        boolean dateAbove = config.datePosition == WidgetConfig.DATE_TOP;
+        int gap = Math.round(DATE_ROW_GAP_DP * density);
         float dateReserve = dated ? dateSp * 1.35f + 3f : 0f;
 
         float slotH = Math.max(24f, heightDp - padDp * 2f - labelReserve - dateReserve - 2f);
         float[] fit = fitTime(context, style, font, config, availW, slotH, scaled);
+        // Pulling the date towards the time frees room, so the clock is fitted
+        // again with the tighter gap before the final padding is measured.
+        for (int pass = 0; pass < 2; pass++) {
+            float natural = naturalGap(context, font, fit[0], config, dateSp, dateAbove);
+            slotH = Math.max(24f, heightDp - padDp * 2f - labelReserve - dateReserve
+                    + style.dateTighten * natural - 2f);
+            fit = fitTime(context, style, font, config, availW, slotH, scaled);
+        }
         float timeSp = fit[0];
         float squeeze = fit[1];
+        int tighten = Math.round(style.dateTighten
+                * naturalGap(context, font, timeSp, config, dateSp, dateAbove) * density);
 
         RemoteViews labelRow = null;
         if (!label.isEmpty()) {
@@ -136,12 +151,22 @@ public final class WidgetRenderer {
                     config.showWeekday ? View.VISIBLE : View.GONE);
             dateRow.setViewVisibility(R.id.widget_dot,
                     config.showDate && config.showWeekday ? View.VISIBLE : View.GONE);
-            boolean above = config.datePosition == WidgetConfig.DATE_TOP;
-            dateRow.setViewPadding(R.id.widget_date_row, 0, above ? 0 : gap, 0, above ? gap : 0);
+            dateRow.setViewPadding(R.id.widget_date_row, 0, dateAbove ? 0 : gap, 0,
+                    dateAbove ? gap : 0);
         }
 
         RemoteViews block = new RemoteViews(pkg, font.blockLayout);
-        int minuteColor = config.duo ? accent : primary;
+        int hourColor = primary;
+        int minuteColor = primary;
+        if (config.duo) {
+            hourColor = config.hourColor == WidgetConfig.COLOR_AUTO ? primary : config.hourColor;
+            minuteColor = config.minuteColor == WidgetConfig.COLOR_AUTO
+                    ? accent : config.minuteColor;
+        }
+        // The block is the tall element, so the date is pulled towards the
+        // digits by shrinking the block instead of the date row.
+        block.setViewPadding(R.id.clock_block, 0, dateAbove ? -tighten : 0, 0,
+                dateAbove ? 0 : -tighten);
         float secondsSp = secondsSize(timeSp);
         int secondsVisibility = config.seconds ? View.VISIBLE : View.GONE;
         boolean stacked = style.isStacked();
@@ -150,7 +175,7 @@ public final class WidgetRenderer {
         if (stacked) {
             setClockFormat(block, R.id.widget_hour, config.h24 ? "HH" : "h");
             setClockFormat(block, R.id.widget_minute, "mm");
-            block.setTextColor(R.id.widget_hour, primary);
+            block.setTextColor(R.id.widget_hour, hourColor);
             block.setTextColor(R.id.widget_minute, minuteColor);
             block.setTextViewTextSize(R.id.widget_hour, TypedValue.COMPLEX_UNIT_SP, timeSp);
             block.setTextViewTextSize(R.id.widget_minute, TypedValue.COMPLEX_UNIT_SP, timeSp);
@@ -169,8 +194,8 @@ public final class WidgetRenderer {
         } else {
             setClockFormat(block, R.id.widget_time_hour, config.h24 ? "HH" : "h");
             setClockFormat(block, R.id.widget_time_minute, "mm");
-            block.setTextColor(R.id.widget_time_hour, primary);
-            block.setTextColor(R.id.widget_time_colon, primary);
+            block.setTextColor(R.id.widget_time_hour, hourColor);
+            block.setTextColor(R.id.widget_time_colon, hourColor);
             block.setTextColor(R.id.widget_time_minute, minuteColor);
             for (int id : new int[]{R.id.widget_time_hour, R.id.widget_time_colon,
                     R.id.widget_time_minute}) {
@@ -186,15 +211,18 @@ public final class WidgetRenderer {
             block.setViewVisibility(R.id.widget_seconds, secondsVisibility);
         }
 
-        boolean dateAbove = config.datePosition == WidgetConfig.DATE_TOP;
+        boolean dateRowAbove = config.datePosition == WidgetConfig.DATE_TOP;
+        // A host re-applies actions onto the live view when the layout id stays
+        // the same, and addView would then stack a second copy of every row.
+        views.removeAllViews(R.id.widget_content);
         if (labelRow != null) {
             views.addView(R.id.widget_content, labelRow);
         }
-        if (dateRow != null && dateAbove) {
+        if (dateRow != null && dateRowAbove) {
             views.addView(R.id.widget_content, dateRow);
         }
         views.addView(R.id.widget_content, block);
-        if (dateRow != null && !dateAbove) {
+        if (dateRow != null && !dateRowAbove) {
             views.addView(R.id.widget_content, dateRow);
         }
 
@@ -305,6 +333,39 @@ public final class WidgetRenderer {
 
     private static float secondsSize(float timeSp) {
         return clamp(timeSp * SECONDS_OF_TIME, 8f, 20f);
+    }
+
+    /**
+     * Distance in dp between the digit ink and the date ink before any
+     * tightening: the space the font leaves outside the ink plus the row gap.
+     */
+    private static float naturalGap(Context context, Font font, float timeSp,
+                                    WidgetConfig config, float dateSp, boolean above) {
+        float density = context.getResources().getDisplayMetrics().density;
+        float[] clock = inkSpace(context, font.typeface(context), timeSp, "0");
+        Typeface dateTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+        String date = config.showDate ? config.dateText() : config.weekdayText();
+        float[] dateSpace = inkSpace(context, dateTypeface, dateSp, date);
+        float px = above ? dateSpace[1] + clock[0] : clock[1] + dateSpace[0];
+        return DATE_ROW_GAP_DP + px / density;
+    }
+
+    /** Space in px above and below the ink of a sample, as TextView lays it out. */
+    private static float[] inkSpace(Context context, Typeface typeface, float sizeSp,
+                                    String sample) {
+        TextView probe = new TextView(context);
+        probe.setTypeface(typeface);
+        probe.setIncludeFontPadding(false);
+        probe.setSingleLine(true);
+        probe.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp);
+        probe.setText(sample);
+        probe.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+
+        Rect bounds = new Rect();
+        probe.getPaint().getTextBounds(sample, 0, sample.length(), bounds);
+        int baseline = probe.getBaseline();
+        return new float[]{baseline + bounds.top, probe.getMeasuredHeight() - baseline - bounds.bottom};
     }
 
     private static void setClockFormat(RemoteViews views, int viewId, String format) {

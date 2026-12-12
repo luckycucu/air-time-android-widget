@@ -32,10 +32,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 
 /**
  * Binds the shared studio / widget configuration screen: a swipeable gallery of
- * the five faces, the display switches, the background colour and the text tone.
+ * the three faces, the display switches, the background colour and the text tone.
  */
 public final class WidgetEditor {
 
@@ -51,6 +52,18 @@ public final class WidgetEditor {
             0xFF10233D,
             0xFFE7EDF6
     };
+
+    private static final int[] DUO_PRESETS = {
+            0xFFFFFFFF,
+            0xFF0A1526,
+            0xFF1668FF,
+            0xFF8FD8FF,
+            0xFFFFB020,
+            0xFFFF6B6B
+    };
+
+    /** The duo colour rows share the card width with their title above them. */
+    private static final float DUO_DOT_DP = 34f;
 
     private final Activity activity;
     private final View root;
@@ -71,6 +84,9 @@ public final class WidgetEditor {
     private Spinner spinnerDateFormat;
     private TextView autoChip;
     private TextView customChip;
+    private LinearLayout duoColors;
+    private ColorRow hourRow;
+    private ColorRow minuteRow;
     private MaterialSwitch swH24;
     private MaterialSwitch swSeconds;
     private MaterialSwitch swDuo;
@@ -138,6 +154,7 @@ public final class WidgetEditor {
         toneAuto = root.findViewById(R.id.tone_auto);
         toneLight = root.findViewById(R.id.tone_light);
         toneDark = root.findViewById(R.id.tone_dark);
+        duoColors = root.findViewById(R.id.duo_colors);
         pinButton = root.findViewById(R.id.btn_pin);
         pinHint = root.findViewById(R.id.pin_hint);
 
@@ -149,6 +166,7 @@ public final class WidgetEditor {
         buildDots();
         buildSpinners();
         buildBackgroundRow();
+        buildDuoColorRows();
         wire();
 
         binding = true;
@@ -289,7 +307,8 @@ public final class WidgetEditor {
 
     private void updateHero() {
         Style style = Style.of(config.style);
-        styleName.setText(style.label);
+        styleName.setText(activity.getString(R.string.hero_style_size,
+                activity.getString(style.label), style.providerKind.cells));
 
         for (int i = 0; i < dots.size(); i++) {
             View dot = dots.get(i);
@@ -306,6 +325,9 @@ public final class WidgetEditor {
         updateToneSelection();
         updateBackgroundSelection();
         updateBackgroundSummary();
+        duoColors.setVisibility(config.duo ? View.VISIBLE : View.GONE);
+        hourRow.refresh();
+        minuteRow.refresh();
     }
 
     private void updateToneSelection() {
@@ -488,6 +510,89 @@ public final class WidgetEditor {
         changed();
     }
 
+    private void buildDuoColorRows() {
+        hourRow = new ColorRow(root.findViewById(R.id.duo_hour_row),
+                R.string.duo_hour_dialog_title, DUO_DOT_DP, () -> config.hourColor, color -> {
+                    if (config.hourColor != color) {
+                        config.hourColor = color;
+                        changed();
+                    }
+                });
+        minuteRow = new ColorRow(root.findViewById(R.id.duo_minute_row),
+                R.string.duo_minute_dialog_title, DUO_DOT_DP, () -> config.minuteColor, color -> {
+                    if (config.minuteColor != color) {
+                        config.minuteColor = color;
+                        changed();
+                    }
+                });
+    }
+
+    /** A row of auto, preset and custom colours bound to one config field. */
+    private final class ColorRow {
+        private final List<ColorSwatch> dots = new ArrayList<>();
+        private final TextView autoChip;
+        private final TextView customChip;
+        private final int dialogTitle;
+        private final IntSupplier current;
+        private final IntConsumer apply;
+
+        ColorRow(LinearLayout row, int dialogTitle, float dotDp, IntSupplier current,
+                 IntConsumer apply) {
+            this.dialogTitle = dialogTitle;
+            this.current = current;
+            this.apply = apply;
+            row.removeAllViews();
+
+            autoChip = makeChip(activity.getString(R.string.bg_auto));
+            LinearLayout.LayoutParams autoParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            autoParams.setMarginEnd(dp(6f));
+            row.addView(autoChip, autoParams);
+            autoChip.setOnClickListener(v -> apply.accept(WidgetConfig.COLOR_AUTO));
+
+            for (int color : DUO_PRESETS) {
+                ColorDotView dot = new ColorDotView(activity);
+                dot.setDotColor(color);
+                dot.setContentDescription(colorDescription(color));
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(dotDp),
+                        dp(dotDp));
+                params.setMarginEnd(dp(1f));
+                dot.setLayoutParams(params);
+                dot.setOnClickListener(v -> apply.accept(color));
+                row.addView(dot);
+                dots.add(new ColorSwatch(dot, color));
+            }
+
+            customChip = makeChip(activity.getString(R.string.bg_custom));
+            LinearLayout.LayoutParams customParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            customParams.setMarginStart(dp(4f));
+            row.addView(customChip, customParams);
+            customChip.setOnClickListener(
+                    v -> openColorDialog(dialogTitle, current.getAsInt(), apply));
+        }
+
+        void refresh() {
+            int value = current.getAsInt();
+            autoChip.setSelected(value == WidgetConfig.COLOR_AUTO);
+            for (ColorSwatch dot : dots) {
+                dot.view.setDotSelected(value == dot.color);
+            }
+            customChip.setSelected(value != WidgetConfig.COLOR_AUTO && !isDuoPreset(value));
+        }
+
+        private boolean isDuoPreset(int color) {
+            for (int preset : DUO_PRESETS) {
+                if (preset == color) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
     private TextView makeChip(String text) {
         TextView chip = new TextView(activity);
         chip.setText(text);
@@ -521,6 +626,16 @@ public final class WidgetEditor {
             Style style = Style.of(config.style);
             initial = Color.alpha(style.background) == 0
                     ? activity.getColor(R.color.accent) : style.background;
+        }
+        openColorDialog(R.string.bg_dialog_title, initial, color -> {
+            config.bgColor = color;
+            changed();
+        });
+    }
+
+    private void openColorDialog(int titleRes, int initial, IntConsumer onApply) {
+        if (initial == WidgetConfig.COLOR_AUTO) {
+            initial = activity.getColor(R.color.accent);
         }
         float[] hsv = new float[3];
         Color.colorToHSV(initial, hsv);
@@ -585,17 +700,13 @@ public final class WidgetEditor {
         refresh.run();
 
         new MaterialAlertDialogBuilder(activity)
-                .setTitle(R.string.bg_dialog_title)
+                .setTitle(titleRes)
                 .setView(content)
                 .setNegativeButton(R.string.action_cancel, null)
-                .setNeutralButton(R.string.bg_reset, (dialog, which) -> {
-                    config.bgColor = WidgetConfig.COLOR_AUTO;
-                    changed();
-                })
-                .setPositiveButton(R.string.action_apply, (dialog, which) -> {
-                    config.bgColor = picked[0];
-                    changed();
-                })
+                .setNeutralButton(R.string.bg_reset,
+                        (dialog, which) -> onApply.accept(WidgetConfig.COLOR_AUTO))
+                .setPositiveButton(R.string.action_apply,
+                        (dialog, which) -> onApply.accept(picked[0]))
                 .show();
     }
 

@@ -3,31 +3,32 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget_preview"
-    android:padding="16dp">
+    android:padding="11dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
         android:gravity="center_horizontal"
         android:orientation="vertical">
 
         <TextClock
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:format12Hour="h:mm"
             android:format24Hour="HH:mm"
-            android:gravity="center"
             android:includeFontPadding="false"
             android:letterSpacing="0.01"
             android:singleLine="true"
             android:textColor="#FFFFFFFF"
-            android:textSize="110sp" />
+            android:textScaleX="0.62"
+            android:textSize="205sp" />
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="-27dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -35,23 +36,23 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:format12Hour="yyyy/M/d"
-                android:format24Hour="yyyy/M/d"
+                android:format12Hour="M月d日"
+                android:format24Hour="M月d日"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.05"
                 android:singleLine="true"
-                android:textColor="#E6FFFFFF"
-                android:textSize="13sp" />
+                android:textColor="#B8FFFFFF"
+                android:textSize="16sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
-                android:paddingStart="7dp"
-                android:paddingEnd="7dp"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
                 android:text="·"
                 android:textColor="#80FFFFFF"
-                android:textSize="13sp" />
+                android:textSize="16sp" />
 
             <TextClock
                 android:layout_width="wrap_content"
@@ -63,7 +64,7 @@
                 android:letterSpacing="0.03"
                 android:singleLine="true"
                 android:textColor="#99FFFFFF"
-                android:textSize="13sp" />
+                android:textSize="16sp" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

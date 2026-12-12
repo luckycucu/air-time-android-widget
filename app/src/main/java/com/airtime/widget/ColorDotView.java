@@ -7,7 +7,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.view.View;
 
-/** A borderless colour dot: flat fill, a slash when transparent, a check when selected. */
+/** A colour dot: flat fill, a slash when transparent, a hairline when near white, a check when selected. */
 final class ColorDotView extends View {
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -52,6 +52,10 @@ final class ColorDotView extends View {
         } else {
             paint.setColor(dotColor);
             canvas.drawCircle(cx, cy, radius, paint);
+            if (Color.luminance(dotColor) > 0.9f) {
+                linePaint.setColor(0x38000000);
+                canvas.drawCircle(cx, cy, radius, linePaint);
+            }
         }
 
         if (selected) {

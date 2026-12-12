@@ -32,7 +32,7 @@ public final class WidgetConfig {
     private static final String PREFS = "airtime";
     private static final String STUDIO = "studio.";
     private static final String SCHEMA = "schema";
-    private static final int SCHEMA_VERSION = 3;
+    private static final int SCHEMA_VERSION = 4;
 
     public int style = Style.LIGHT.ordinal();
     public int font = Font.SYSTEM.ordinal();
@@ -42,8 +42,10 @@ public final class WidgetConfig {
     public boolean showDate = true;
     public boolean showWeekday = true;
     public boolean duo = false;
-    public int datePosition = DATE_TOP;
-    public int dateFormat = FORMAT_YMD;
+    public int hourColor = COLOR_AUTO;
+    public int minuteColor = COLOR_AUTO;
+    public int datePosition = DATE_BOTTOM;
+    public int dateFormat = FORMAT_MD;
     public int tone = TONE_AUTO;
     public int bgColor = COLOR_AUTO;
     public String label = "";
@@ -107,6 +109,8 @@ public final class WidgetConfig {
         c.showDate = showDate;
         c.showWeekday = showWeekday;
         c.duo = duo;
+        c.hourColor = hourColor;
+        c.minuteColor = minuteColor;
         c.datePosition = datePosition;
         c.dateFormat = dateFormat;
         c.tone = tone;
@@ -162,7 +166,8 @@ public final class WidgetConfig {
     /**
      * Upgrades saved face indexes: the old six faces became five, and paper and
      * duo were dropped. A widget that used the duo face keeps its accent minute
-     * through the new two tone switch.
+     * through the new two tone switch. Saved date settings that still hold the
+     * old defaults follow the new ones.
      */
     private static void migrate(Context context) {
         SharedPreferences p = prefs(context);
@@ -185,6 +190,16 @@ public final class WidgetConfig {
                 editor.putBoolean(prefix + "duo", true);
             }
         }
+        if (version < 4) {
+            for (String key : p.getAll().keySet()) {
+                if (key.endsWith("dateFormat") && p.getInt(key, FORMAT_YMD) == FORMAT_YMD) {
+                    editor.putInt(key, FORMAT_MD);
+                } else if (key.endsWith("datePosition")
+                        && p.getInt(key, DATE_TOP) == DATE_TOP) {
+                    editor.putInt(key, DATE_BOTTOM);
+                }
+            }
+        }
         editor.putInt(SCHEMA, SCHEMA_VERSION).apply();
     }
 
@@ -198,6 +213,8 @@ public final class WidgetConfig {
         c.showDate = p.getBoolean(prefix + "showDate", c.showDate);
         c.showWeekday = p.getBoolean(prefix + "showWeekday", c.showWeekday);
         c.duo = p.getBoolean(prefix + "duo", c.duo);
+        c.hourColor = p.getInt(prefix + "hourColor", c.hourColor);
+        c.minuteColor = p.getInt(prefix + "minuteColor", c.minuteColor);
         c.datePosition = p.getInt(prefix + "datePosition", c.datePosition);
         c.dateFormat = p.getInt(prefix + "dateFormat", c.dateFormat);
         c.tone = p.getInt(prefix + "tone", c.tone);
@@ -218,6 +235,8 @@ public final class WidgetConfig {
                 .putBoolean(prefix + "showDate", showDate)
                 .putBoolean(prefix + "showWeekday", showWeekday)
                 .putBoolean(prefix + "duo", duo)
+                .putInt(prefix + "hourColor", hourColor)
+                .putInt(prefix + "minuteColor", minuteColor)
                 .putInt(prefix + "datePosition", datePosition)
                 .putInt(prefix + "dateFormat", dateFormat)
                 .putInt(prefix + "tone", tone)
