@@ -3,7 +3,7 @@
 极简、省电的桌面时间小组件。
 
 - 三种字形：晨光、双行、巨幕，在应用内左右滑动切换
-- 字体下拉切换：系统、Outfit、Nunito、Barlow、Rubik、Space Grotesk、Bahiana、JetBrains Mono
+- 字体下拉切换：系统、Outfit、Nunito、Barlow、Rubik、Space Grotesk、Bahiana、JetBrains Mono、E1234、McFries、Monoton、Nabla
 - 语言下拉切换：中文 / English
 - 日期位置（上 / 下，默认下）与日期格式（年月日 / 月日 / 日月年 / 日月，默认月日），后两种按英文格式显示
 - 双色开关（默认关闭）：开启后出现小时颜色与分钟颜色（自动 / 预设 / 自定义），所有样式通用
@@ -58,4 +58,6 @@ adb shell am start -n com.airtime.widget/.MainActivity
 
 ## 字体许可
 
-Outfit、Nunito、Barlow、Rubik、Space Grotesk、Bahiana 和 JetBrains Mono 均使用 SIL Open Font License 1.1。
+Outfit、Nunito、Barlow、Rubik、Space Grotesk、Bahiana、JetBrains Mono、E1234、Monoton 和 Nabla 均使用 SIL Open Font License 1.1。
+
+麦当劳薯条体（McFries）由麦当劳出品，可免费商用，使用需注明 #麦当劳薯条体。Nabla 为可变彩色字体，Android 13 及以上显示彩色立体效果，较低版本回退为单色轮廓。

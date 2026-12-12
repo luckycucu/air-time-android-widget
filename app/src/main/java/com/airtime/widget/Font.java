@@ -21,7 +21,11 @@ public enum Font {
     RUBIK(R.string.font_rubik, R.font.rubik_bold, R.layout.clock_block_rubik),
     SPACE(R.string.font_space, R.font.spacegrotesk_bold, R.layout.clock_block_space),
     BAHIANA(R.string.font_bahiana, R.font.bahiana_regular, R.layout.clock_block_bahiana),
-    JETBRAINS(R.string.font_jetbrains, R.font.jetbrains_mono_bold, R.layout.clock_block_jetbrains);
+    JETBRAINS(R.string.font_jetbrains, R.font.jetbrains_mono_bold, R.layout.clock_block_jetbrains),
+    E1234(R.string.font_e1234, R.font.e1234_regular, R.layout.clock_block_e1234),
+    MCFRIES(R.string.font_mcfries, R.font.mcdonalds_fries, R.layout.clock_block_mcdonalds),
+    MONOTON(R.string.font_monoton, R.font.monoton, R.layout.clock_block_monoton),
+    NABLA(R.string.font_nabla, R.font.nabla, R.layout.clock_block_nabla);
 
     @StringRes
     public final int label;

@@ -34,6 +34,10 @@
     <string name="font_space">Space</string>
     <string name="font_bahiana">Bahiana</string>
     <string name="font_jetbrains">JetBrains</string>
+    <string name="font_e1234">E1234</string>
+    <string name="font_mcfries">McFries</string>
+    <string name="font_monoton">Monoton</string>
+    <string name="font_nabla">Nabla</string>
 
     <string name="opt_24h">24 小时制</string>
     <string name="opt_seconds">显示秒</string>
