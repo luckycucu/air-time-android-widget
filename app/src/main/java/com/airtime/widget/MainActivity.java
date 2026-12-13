@@ -58,7 +58,7 @@ public class MainActivity extends AppCompatActivity {
         if (Color.alpha(preview.resolveBackground()) == 0) {
             preview.bgColor = getColor(R.color.hero_bg);
         }
-        return WidgetRenderer.build(this, preview, kind, width, height);
+        return WidgetRenderer.build(this, preview, kind, width, height, false);
     }
 
     @Override

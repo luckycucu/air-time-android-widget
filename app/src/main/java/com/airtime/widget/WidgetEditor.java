@@ -856,7 +856,7 @@ public final class WidgetEditor {
             WidgetConfig previewConfig = config.copy();
             previewConfig.style = style.ordinal();
             RemoteViews views = WidgetRenderer.build(activity, previewConfig, previewKind,
-                    width, height);
+                    width, height, false);
             View preview = views.apply(activity.getApplicationContext(), holder.host);
             holder.host.removeAllViews();
             holder.host.addView(preview, new FrameLayout.LayoutParams(

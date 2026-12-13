@@ -103,6 +103,16 @@ public final class WidgetRenderer {
 
     public static RemoteViews build(Context context, WidgetConfig config, WidgetKind kind,
                                     int widthPx, int heightPx) {
+        return build(context, config, kind, widthPx, heightPx, true);
+    }
+
+    /**
+     * @param clickable whether tapping the widget opens the clock. The studio
+     *                  and the pin sheet pass false: they show the widget as a
+     *                  picture, so a tap there should do nothing.
+     */
+    public static RemoteViews build(Context context, WidgetConfig config, WidgetKind kind,
+                                    int widthPx, int heightPx, boolean clickable) {
         Style style = Style.of(config.style);
         Font font = Font.of(config.font);
         String pkg = context.getPackageName();
@@ -267,10 +277,12 @@ public final class WidgetRenderer {
                     backgroundBitmap(background, actualWidth, actualHeight));
         }
 
-        Intent intent = new Intent(context, ClockLaunchActivity.class);
-        PendingIntent pending = PendingIntent.getActivity(context, REQUEST_CLOCK, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        views.setOnClickPendingIntent(R.id.widget_root, pending);
+        if (clickable) {
+            Intent intent = new Intent(context, ClockLaunchActivity.class);
+            PendingIntent pending = PendingIntent.getActivity(context, REQUEST_CLOCK, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            views.setOnClickPendingIntent(R.id.widget_root, pending);
+        }
         return views;
     }
 
