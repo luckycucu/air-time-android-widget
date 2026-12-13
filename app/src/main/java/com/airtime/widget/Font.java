@@ -27,7 +27,19 @@ public enum Font {
     E1234(R.string.font_e1234, R.font.e1234_regular),
     MCFRIES(R.string.font_mcfries, R.font.mcdonalds_fries),
     MONOTON(R.string.font_monoton, R.font.monoton),
-    NABLA(R.string.font_nabla, R.font.nabla);
+    NABLA(R.string.font_nabla, R.font.nabla),
+    BASKERVVILLE(R.string.font_baskervville, R.font.baskervville),
+    BIG_SNOW(R.string.font_big_snow, R.font.big_snow),
+    CHAPPA(R.string.font_chappa, R.font.chappa),
+    FULBO(R.string.font_fulbo, R.font.fulbo),
+    MASEGO(R.string.font_masego, R.font.masego),
+    MONTREAU(R.string.font_montreau, R.font.montreau),
+    ONE_DAY(R.string.font_one_day, R.font.one_day),
+    PIXOPEDIA(R.string.font_pixopedia, R.font.pixopedia),
+    PULSAR(R.string.font_pulsar, R.font.pulsar),
+    SORIA(R.string.font_soria, R.font.soria),
+    SUNDAY(R.string.font_sunday, R.font.sunday),
+    THIS_JULY(R.string.font_this_july, R.font.this_july);
 
     @StringRes
     public final int label;

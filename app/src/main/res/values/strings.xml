@@ -33,6 +33,18 @@
     <string name="font_mcfries">McFries</string>
     <string name="font_monoton">Monoton</string>
     <string name="font_nabla">Nabla</string>
+    <string name="font_baskervville">Baskervville</string>
+    <string name="font_big_snow">Big Snow</string>
+    <string name="font_chappa">Chappa</string>
+    <string name="font_fulbo">Fulbo</string>
+    <string name="font_masego">Masego</string>
+    <string name="font_montreau">Montreau</string>
+    <string name="font_one_day">One Day</string>
+    <string name="font_pixopedia">Pixopedia</string>
+    <string name="font_pulsar">Pulsar</string>
+    <string name="font_soria">Soria</string>
+    <string name="font_sunday">Sunday</string>
+    <string name="font_this_july">This July</string>
     <string name="font_sample" translatable="false">12345</string>
 
     <string name="opt_24h">24 小时制</string>

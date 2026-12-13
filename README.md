@@ -3,7 +3,7 @@
 极简、省电的桌面时间小组件。
 
 - 三种字形：晨光、双行、巨幕，在应用内左右滑动切换
-- 字体选择页：系统、Outfit、Nunito、Barlow、Rubik、Space Grotesk、Bahiana、JetBrains Mono、E1234、McFries、Monoton、Nabla，每项右侧用该字体显示 `12345` 样本
+- 字体选择页：系统、Outfit、Nunito、Barlow、Rubik、Space Grotesk、Bahiana、JetBrains Mono、E1234、McFries、Monoton、Nabla，以及 Baskervville、Big Snow、Chappa、Fulbo、Masego、Montreau、One Day、Pixopedia、Pulsar、Soria、Sunday、This July，每项右侧用该字体显示 `12345` 样本
 - 语言选择页：中文 / English
 - 日期位置（上 / 下，默认下）与日期格式（年月日 / 月日 / 日月年 / 日月，默认月日）也用整页单选，后两种按英文格式显示
 - 自定义颜色（所有样式通用）：背景、小时、分钟、冒号、日期、星期、秒数各自可选「自动」、预设色或自定义，自定义支持色域面板与 Hex 输入
@@ -23,7 +23,7 @@ Android 12 起，桌面会用**受限 Context** 来 inflate 小组件的 RemoteV
 | 字体 | 桌面实现 | 开销 |
 | --- | --- | --- |
 | 系统 | `TextClock` 文本 | 零唤醒，零后台 |
-| 其它 11 种 | 应用把数字画成位图（`BitmapClock`），宿主用 `ImageView` 着色显示 | 每分钟一次精确闹钟（`MinuteAlarm`）重绘 |
+| 其它 23 种 | 应用把数字画成位图（`BitmapClock`），宿主用 `ImageView` 着色显示 | 每分钟一次精确闹钟（`MinuteAlarm`）重绘 |
 
 位图路径下，秒数仍是 `TextClock`（用系统字体）：它自己每秒走动，否则需要每秒唤醒。位图按「字体 + 字号 + 字距 + 文字」缓存在进程内，每分钟只重画变化的分钟数字；遮罩为单通道，颜色由宿主的 tint 决定，所以自定义颜色都无需重画。数字按该字体最宽数字的等宽格排布，和系统字体的等宽数字一致：比例字体（如 Monoton 的 `0` 是 `1` 的两倍宽）在巨幕样式下也能撑满可用宽度，不会只在中间占一块。
 
@@ -82,3 +82,5 @@ adb shell am start -n com.airtime.widget/.MainActivity
 Outfit、Nunito、Barlow、Rubik、Space Grotesk、Bahiana、JetBrains Mono、E1234、Monoton 和 Nabla 均使用 SIL Open Font License 1.1。
 
 麦当劳薯条体（McFries）由麦当劳出品，可免费商用，使用需注明 #麦当劳薯条体。Nabla 为可变彩色字体，Android 13 及以上显示彩色立体效果，较低版本回退为单色轮廓。
+
+Baskervville、Big Snow、Chappa、Fulbo、Masego、Montreau、One Day、Pixopedia、Pulsar、Soria、Sunday、This July 来自喵闪字库的字体包，版权归各字体原作者所有；商用前请联系作者获得授权。
