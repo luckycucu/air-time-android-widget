@@ -369,13 +369,17 @@ public final class WidgetEditor {
                         changed();
                     }
                 });
+        int[] fontIds = new int[fonts.length];
+        for (int i = 0; i < fonts.length; i++) {
+            fontIds[i] = i;
+        }
         bindOptionRow(R.id.row_font, R.string.opt_font, fontLabels,
                 () -> config.font, value -> {
                     if (config.font != value) {
                         config.font = value;
                         changed();
                     }
-                });
+                }, fontIds);
         bindOptionRow(R.id.row_date_position, R.string.opt_date_position, new String[]{
                         activity.getString(R.string.date_pos_top),
                         activity.getString(R.string.date_pos_bottom)},
@@ -398,8 +402,13 @@ public final class WidgetEditor {
 
     private void bindOptionRow(int rowId, int titleRes, String[] labels, IntSupplier selected,
                                IntConsumer apply) {
+        bindOptionRow(rowId, titleRes, labels, selected, apply, null);
+    }
+
+    private void bindOptionRow(int rowId, int titleRes, String[] labels, IntSupplier selected,
+                               IntConsumer apply, int[] fontIds) {
         root.findViewById(rowId).setOnClickListener(
-                v -> openOptions(titleRes, labels, selected.getAsInt(), apply));
+                v -> openOptions(titleRes, labels, selected.getAsInt(), apply, fontIds));
     }
 
     private void registerOptionLauncher() {
@@ -421,7 +430,8 @@ public final class WidgetEditor {
                 });
     }
 
-    private void openOptions(int titleRes, String[] labels, int selected, IntConsumer apply) {
+    private void openOptions(int titleRes, String[] labels, int selected, IntConsumer apply,
+                             int[] fontIds) {
         if (optionLauncher == null) {
             return;
         }
@@ -430,6 +440,9 @@ public final class WidgetEditor {
         intent.putExtra(OptionActivity.EXTRA_TITLE, activity.getString(titleRes));
         intent.putExtra(OptionActivity.EXTRA_LABELS, labels);
         intent.putExtra(OptionActivity.EXTRA_SELECTED, selected);
+        if (fontIds != null) {
+            intent.putExtra(OptionActivity.EXTRA_FONT_IDS, fontIds);
+        }
         optionLauncher.launch(intent);
     }
 

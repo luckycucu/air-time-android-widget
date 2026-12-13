@@ -3,7 +3,7 @@
 极简、省电的桌面时间小组件。
 
 - 三种字形：晨光、双行、巨幕，在应用内左右滑动切换
-- 字体选择页：系统、Outfit、Nunito、Barlow、Rubik、Space Grotesk、Bahiana、JetBrains Mono、E1234、McFries、Monoton、Nabla
+- 字体选择页：系统、Outfit、Nunito、Barlow、Rubik、Space Grotesk、Bahiana、JetBrains Mono、E1234、McFries、Monoton、Nabla，每项右侧用该字体显示 `12345` 样本
 - 语言选择页：中文 / English
 - 日期位置（上 / 下，默认下）与日期格式（年月日 / 月日 / 日月年 / 日月，默认月日）也用整页单选，后两种按英文格式显示
 - 自定义颜色（所有样式通用）：背景、小时、分钟、冒号、日期、星期、秒数各自可选「自动」、预设色或自定义，自定义支持色域面板与 Hex 输入
@@ -37,7 +37,9 @@ Android 12 起，桌面会用**受限 Context** 来 inflate 小组件的 RemoteV
 | 双行 | 2×3 | 宽度 3×3、4×3，高度固定 |
 | 巨幕 | 4×3 | 高度 4×4，宽度固定；数字随高度变高变窄 |
 
-桌面入口分为 4×2、2×3、4×3 三个 provider；从应用内“添加到桌面”时会按当前样式选择对应入口。入口名称只标注占用的格数，例如“4×3”。
+桌面入口分为晨光（4×2）、双行（2×3）、巨幕（4×3）三个 provider；从应用内“添加到桌面”时会按当前样式选择对应入口。入口名称使用字形名，格数由 Launcher 在名称下方自动标注，避免重复。
+
+“添加到桌面”的弹窗预览通过 `AppWidgetManager.EXTRA_APPWIDGET_PREVIEW` 传入当前字体与颜色的 `RemoteViews`，所以和工作室头部预览一致；不支持该 extra 的桌面会回退到静态 `previewLayout`（默认系统字体、24 小时制、自动配色）。
 
 ## 构建
 

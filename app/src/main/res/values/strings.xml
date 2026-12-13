@@ -6,9 +6,9 @@
     <string name="style_twoline">双行</string>
     <string name="style_huge">巨幕</string>
 
-    <string name="widget_2x3_name">2×3</string>
-    <string name="widget_4x2_name">4×2</string>
-    <string name="widget_4x4_name">4×3</string>
+    <string name="widget_2x3_name">双行</string>
+    <string name="widget_4x2_name">晨光</string>
+    <string name="widget_4x4_name">巨幕</string>
 
     <string name="hero_style_size">%1$s · 占用 %2$s</string>
 
@@ -33,6 +33,7 @@
     <string name="font_mcfries">McFries</string>
     <string name="font_monoton">Monoton</string>
     <string name="font_nabla">Nabla</string>
+    <string name="font_sample" translatable="false">12345</string>
 
     <string name="opt_24h">24 小时制</string>
     <string name="opt_seconds">显示秒</string>
