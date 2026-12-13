@@ -90,4 +90,5 @@
     <string name="config_subtitle">选择样式、语言与字体</string>
     <string name="pin_hint">若桌面不支持一键添加，请长按桌面空白处 → 小组件 → AirTime</string>
     <string name="pin_unsupported">当前桌面不支持一键添加，请长按桌面空白处 → 小组件 → AirTime</string>
+    <string name="clock_missing">未找到可打开的时钟应用</string>
 </resources>

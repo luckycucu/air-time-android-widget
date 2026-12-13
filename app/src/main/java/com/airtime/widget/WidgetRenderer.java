@@ -278,7 +278,16 @@ public final class WidgetRenderer {
         }
 
         if (clickable) {
-            Intent intent = new Intent(context, ClockLaunchActivity.class);
+            // Send the clock straight from the home screen. Going through an
+            // activity of ours would be one app opening another, which ColorOS
+            // and other domestic systems block by bringing the caller forward,
+            // so the tap landed back in AirTime instead of the clock.
+            Intent intent = ClockTarget.tapIntent(context);
+            if (intent == null) {
+                intent = new Intent(context, ClockLaunchActivity.class);
+            } else {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            }
             PendingIntent pending = PendingIntent.getActivity(context, REQUEST_CLOCK, intent,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             views.setOnClickPendingIntent(R.id.widget_root, pending);

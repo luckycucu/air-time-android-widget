@@ -4,48 +4,33 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
-import android.provider.AlarmClock;
+import android.widget.Toast;
 
 /**
- * Invisible trampoline: a tap on the widget lands here, and this opens the
- * system clock app (alarm list first, plain clock app as a fallback).
+ * Last-resort trampoline. The widget normally points its click straight at the
+ * clock app, because domestic systems such as ColorOS block one app from
+ * opening another and surface the requesting app instead. This activity is only
+ * used when no clock could be found while the widget was drawn; it looks again
+ * in case one was installed since, and says so when there is really none.
  */
 public class ClockLaunchActivity extends Activity {
-
-    private static final String[] CLOCK_PACKAGES = {
-            "com.google.android.deskclock",
-            "com.android.deskclock",
-            "com.samsung.android.app.clockpackage",
-            "com.sec.android.app.clockpackage",
-            "com.miui.clock"
-    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        launchAlarms();
+        if (!openClock()) {
+            Toast.makeText(this, R.string.clock_missing, Toast.LENGTH_SHORT).show();
+        }
         finish();
         overridePendingTransition(0, 0);
     }
 
-    private void launchAlarms() {
-        Intent alarms = new Intent(AlarmClock.ACTION_SHOW_ALARMS);
-        alarms.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        if (tryStart(alarms)) {
-            return;
+    private boolean openClock() {
+        Intent intent = ClockTarget.tapIntent(this);
+        if (intent == null) {
+            return false;
         }
-        for (String pkg : CLOCK_PACKAGES) {
-            Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
-            if (launch != null) {
-                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                if (tryStart(launch)) {
-                    return;
-                }
-            }
-        }
-    }
-
-    private boolean tryStart(Intent intent) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             startActivity(intent);
             return true;
