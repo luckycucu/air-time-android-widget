@@ -35,6 +35,8 @@ public final class WidgetRenderer {
     /** Keep the background bitmap well below the binder transaction limit. */
     private static final int MAX_BG_SIDE = 384;
     private static final float SECONDS_OF_TIME = 0.24f;
+    /** Must match @dimen/seconds_width in the clock block layouts. */
+    private static final float SECONDS_MIN_DP = 24f;
     /** How far the giant face squeezes its digits before it shrinks them instead. */
     private static final float MIN_SQUEEZE = 0.3f;
     /** Padding the date row keeps on the side facing the clock. */
@@ -206,10 +208,21 @@ public final class WidgetRenderer {
         block.setViewVisibility(R.id.clock_inline, stacked ? View.GONE : View.VISIBLE);
         block.setViewVisibility(R.id.clock_stack, stacked ? View.VISIBLE : View.GONE);
         // The seconds stay a TextClock even on a drawn face: it ticks for free,
-        // and one wake up per second would not be worth the drawn digits.
+        // and one wake up per second would not be worth the drawn digits. A
+        // TextClock has no text until it is attached, so give it the two digits
+        // it is about to show: the row then measures the room it will need
+        // before the first layout, instead of finding the text missing and
+        // squeezing the seconds out of the widget.
         int secondsView = stacked ? R.id.widget_seconds_stack : R.id.widget_seconds;
         block.setTextColor(secondsView, secondsColor);
         block.setTextViewTextSize(secondsView, TypedValue.COMPLEX_UNIT_SP, secondsSp);
+        block.setTextViewText(secondsView, "00");
+        // The digits sit on the row's bottom by their font metrics, so a
+        // seconds label bottom aligned like them would hang below the digits'
+        // baseline, more so the taller the face. Slide it up onto that baseline;
+        // a translation moves the drawing without touching the row's layout.
+        block.setFloat(secondsView, "setTranslationY",
+                -baselineLift(context, font, timeSp, secondsSp, scaled));
         block.setViewVisibility(secondsView, secondsVisibility);
         if (bitmapFace) {
             bindDrawnBlock(context, block, style, font, config, timeSp, scaled, squeeze,
@@ -374,17 +387,30 @@ public final class WidgetRenderer {
         return new float[]{sizePx / scaled, squeeze};
     }
 
-    /** Width of the seconds text next to the digits, including its start margin. */
+    /** Width of the seconds label and its start margin, never below its min width. */
     private static float secondsWidth(Typeface typeface, float timeSp, float scaled,
                                        float density) {
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setTypeface(typeface);
         paint.setTextSize(secondsSize(timeSp) * scaled);
-        return paint.measureText("00") + 2f * density;
+        return Math.max(paint.measureText("00"), SECONDS_MIN_DP * density) + 2f * density;
     }
 
     private static float secondsSize(float timeSp) {
         return clamp(timeSp * SECONDS_OF_TIME, 8f, 20f);
+    }
+
+    /** Distance the seconds slide up to sit on the digits' baseline. */
+    private static int baselineLift(Context context, Font font, float timeSp, float secondsSp,
+                                    float scaled) {
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setTypeface(font.typeface(context));
+        paint.setTextSize(timeSp * scaled);
+        float clockDescent = paint.getFontMetrics().descent;
+        paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        paint.setTextSize(secondsSp * scaled);
+        float secondsDescent = paint.getFontMetrics().descent;
+        return Math.max(0, Math.round(clockDescent - secondsDescent));
     }
 
     /**

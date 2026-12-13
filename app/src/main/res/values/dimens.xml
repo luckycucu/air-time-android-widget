@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Room a two digit seconds label keeps, even before its TextClock has a
+         text to measure: it holds the row steady on the first layout. -->
+    <dimen name="seconds_width">24dp</dimen>
+</resources>
