@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The clock block for the faces the app draws itself. Everything the face
+     shows is an ImageView: the launcher inflates the widget's RemoteViews with
+     a restricted context, where TextView ignores android:fontFamily font
+     resources, so the digits arrive as tinted bitmaps instead. The seconds stay
+     a TextClock: they tick for free, at the system face, because a drawn face
+     would need one wake up per second. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/clock_block"
     android:clipChildren="false"
@@ -12,52 +18,40 @@
         android:id="@+id/clock_inline"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:baselineAligned="false"
         android:gravity="bottom"
         android:orientation="horizontal">
 
-        <TextClock
+        <ImageView
             android:id="@+id/widget_time_hour"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/monoton"
-            android:format12Hour="h"
-            android:format24Hour="HH"
-            android:includeFontPadding="false"
-            android:letterSpacing="0.015"
-            android:singleLine="true"
-            android:textColor="#FFFFFFFF"
-            android:textSize="64sp" />
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY" />
 
-        <TextView
+        <ImageView
             android:id="@+id/widget_time_colon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/monoton"
-            android:includeFontPadding="false"
-            android:letterSpacing="0.015"
-            android:text=":"
-            android:textColor="#FFFFFFFF"
-            android:textSize="64sp" />
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY" />
 
-        <TextClock
+        <ImageView
             android:id="@+id/widget_time_minute"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/monoton"
-            android:format12Hour="mm"
-            android:format24Hour="mm"
-            android:includeFontPadding="false"
-            android:letterSpacing="0.015"
-            android:singleLine="true"
-            android:textColor="#FFFFFFFF"
-            android:textSize="64sp" />
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY" />
 
         <TextClock
             android:id="@+id/widget_seconds"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="2dp"
-            android:fontFamily="@font/monoton"
+            android:fontFamily="sans-serif-medium"
             android:format12Hour="ss"
             android:format24Hour="ss"
             android:includeFontPadding="false"
@@ -79,34 +73,17 @@
             android:id="@+id/clock_hour_row"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:baselineAligned="false"
             android:gravity="bottom"
             android:orientation="horizontal">
 
-            <TextClock
+            <ImageView
                 android:id="@+id/widget_hour"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/monoton"
-                android:format12Hour="h"
-                android:format24Hour="HH"
-                android:includeFontPadding="false"
-                android:letterSpacing="0.04"
-                android:singleLine="true"
-                android:textColor="#FFFFFFFF"
-                android:textSize="64sp" />
-
-            <TextView
-                android:id="@+id/widget_hour_pad"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="2dp"
-                android:fontFamily="@font/monoton"
-                android:includeFontPadding="false"
-                android:singleLine="true"
-                android:text="00"
-                android:textColor="#B8FFFFFF"
-                android:textSize="14sp"
-                android:visibility="gone" />
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY" />
         </LinearLayout>
 
         <LinearLayout
@@ -114,28 +91,24 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="-4dp"
+            android:baselineAligned="false"
             android:gravity="bottom"
             android:orientation="horizontal">
 
-            <TextClock
+            <ImageView
                 android:id="@+id/widget_minute"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/monoton"
-                android:format12Hour="mm"
-                android:format24Hour="mm"
-                android:includeFontPadding="false"
-                android:letterSpacing="0.04"
-                android:singleLine="true"
-                android:textColor="#FFFFFFFF"
-                android:textSize="64sp" />
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY" />
 
             <TextClock
                 android:id="@+id/widget_seconds_stack"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="2dp"
-                android:fontFamily="@font/monoton"
+                android:fontFamily="sans-serif-medium"
                 android:format12Hour="ss"
                 android:format24Hour="ss"
                 android:includeFontPadding="false"

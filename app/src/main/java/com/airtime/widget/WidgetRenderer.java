@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -17,12 +18,16 @@ import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.TextView;
 
+import java.util.Calendar;
+
 /**
- * Builds the widget views. No service, no alarm and no periodic update: the
- * ticking is done by the system TextClock inside each face, which is why the
- * widget costs no battery while idle. The date and weekday outside the clock
- * are refreshed by the daily system date broadcast (and the widget's daily
- * update period).
+ * Builds the widget views in one of two ways. The system face is a TextClock:
+ * it ticks by itself, so the widget costs no battery while idle. A face from
+ * the app is drawn into bitmaps and refreshed once a minute by
+ * {@link MinuteAlarm}, because the home screen inflates RemoteViews with a
+ * restricted context that drops {@code android:fontFamily} font resources, see
+ * {@link BitmapClock}. The date and weekday outside the clock are refreshed by
+ * the daily system date broadcast (and the widget's daily update period).
  */
 public final class WidgetRenderer {
 
@@ -39,6 +44,37 @@ public final class WidgetRenderer {
     }
 
     public static void update(Context context, int widgetId, WidgetKind fallback) {
+        apply(context, widgetId, fallback);
+        MinuteAlarm.sync(context);
+    }
+
+    /** Refresh every widget, used when the date, time or time zone changes. */
+    public static void updateAll(Context context) {
+        for (WidgetKind kind : WidgetKind.values()) {
+            for (int id : widgetIds(context, kind)) {
+                apply(context, id, kind);
+            }
+        }
+        MinuteAlarm.sync(context);
+    }
+
+    /** The minute tick: redraws the drawn faces and leaves the TextClocks alone. */
+    public static void updateTicking(Context context) {
+        for (WidgetKind kind : WidgetKind.values()) {
+            for (int id : widgetIds(context, kind)) {
+                if (!Font.of(WidgetConfig.load(context, id).font).isSystem()) {
+                    apply(context, id, kind);
+                }
+            }
+        }
+    }
+
+    private static int[] widgetIds(Context context, WidgetKind kind) {
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        return manager.getAppWidgetIds(new ComponentName(context, kind.provider));
+    }
+
+    private static void apply(Context context, int widgetId, WidgetKind fallback) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         Bundle options = manager.getAppWidgetOptions(widgetId);
         // Launchers report the visible width as the minimum width and the
@@ -61,17 +97,6 @@ public final class WidgetRenderer {
         int heightPx = Math.round(heightDp * density);
         manager.updateAppWidget(widgetId,
                 build(context, config, fallback, widthPx, heightPx));
-    }
-
-    /** Refresh every widget, used when the date, time or time zone changes. */
-    public static void updateAll(Context context) {
-        AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        for (WidgetKind kind : WidgetKind.values()) {
-            ComponentName provider = new ComponentName(context, kind.provider);
-            for (int id : manager.getAppWidgetIds(provider)) {
-                update(context, id, kind);
-            }
-        }
     }
 
     public static RemoteViews build(Context context, WidgetConfig config, WidgetKind kind,
@@ -155,7 +180,9 @@ public final class WidgetRenderer {
                     dateAbove ? gap : 0);
         }
 
-        RemoteViews block = new RemoteViews(pkg, font.blockLayout);
+        boolean bitmapFace = !font.isSystem();
+        RemoteViews block = new RemoteViews(pkg,
+                bitmapFace ? R.layout.clock_block_bitmap : R.layout.clock_block_system);
         int hourColor = primary;
         int minuteColor = primary;
         if (config.duo) {
@@ -172,7 +199,16 @@ public final class WidgetRenderer {
         boolean stacked = style.isStacked();
         block.setViewVisibility(R.id.clock_inline, stacked ? View.GONE : View.VISIBLE);
         block.setViewVisibility(R.id.clock_stack, stacked ? View.VISIBLE : View.GONE);
-        if (stacked) {
+        // The seconds stay a TextClock even on a drawn face: it ticks for free,
+        // and one wake up per second would not be worth the drawn digits.
+        int secondsView = stacked ? R.id.widget_seconds_stack : R.id.widget_seconds;
+        block.setTextColor(secondsView, secondary);
+        block.setTextViewTextSize(secondsView, TypedValue.COMPLEX_UNIT_SP, secondsSp);
+        block.setViewVisibility(secondsView, secondsVisibility);
+        if (bitmapFace) {
+            bindDrawnBlock(context, block, style, font, config, timeSp, scaled, squeeze,
+                    hourColor, minuteColor);
+        } else if (stacked) {
             setClockFormat(block, R.id.widget_hour, config.h24 ? "HH" : "h");
             setClockFormat(block, R.id.widget_minute, "mm");
             block.setTextColor(R.id.widget_hour, hourColor);
@@ -181,10 +217,6 @@ public final class WidgetRenderer {
             block.setTextViewTextSize(R.id.widget_minute, TypedValue.COMPLEX_UNIT_SP, timeSp);
             block.setFloat(R.id.widget_hour, "setLetterSpacing", style.letterSpacing);
             block.setFloat(R.id.widget_minute, "setLetterSpacing", style.letterSpacing);
-            block.setTextColor(R.id.widget_seconds_stack, secondary);
-            block.setTextViewTextSize(R.id.widget_seconds_stack, TypedValue.COMPLEX_UNIT_SP,
-                    secondsSp);
-            block.setViewVisibility(R.id.widget_seconds_stack, secondsVisibility);
             // The seconds widen the minute row; an invisible twin keeps the hour
             // row just as wide so the hour moves left with the minute.
             block.setTextViewTextSize(R.id.widget_hour_pad, TypedValue.COMPLEX_UNIT_SP,
@@ -205,10 +237,6 @@ public final class WidgetRenderer {
                     block.setFloat(id, "setTextScaleX", squeeze);
                 }
             }
-            block.setTextColor(R.id.widget_seconds, secondary);
-            block.setTextViewTextSize(R.id.widget_seconds, TypedValue.COMPLEX_UNIT_SP,
-                    secondsSp);
-            block.setViewVisibility(R.id.widget_seconds, secondsVisibility);
         }
 
         boolean dateRowAbove = config.datePosition == WidgetConfig.DATE_TOP;
@@ -288,7 +316,21 @@ public final class WidgetRenderer {
         paint.setTextSize(100f);
 
         String sample = style.isStacked() ? "00" : "00:00";
-        float width100 = Math.max(1f, paint.measureText(sample));
+        float width100;
+        if (font.isSystem()) {
+            // The row is TextClocks, so the width TextView will lay out is
+            // exactly what the paint measures for the sample.
+            width100 = Math.max(1f, paint.measureText(sample));
+        } else {
+            // A drawn face puts every digit in the widest digit's cell (see
+            // BitmapClock), so that cell row is the width it will occupy.
+            float cell100 = 0f;
+            for (char digit = '0'; digit <= '9'; digit++) {
+                cell100 = Math.max(cell100, paint.measureText(String.valueOf(digit)));
+            }
+            width100 = Math.max(1f, style.isStacked()
+                    ? cell100 * 2f : cell100 * 4f + paint.measureText(":"));
+        }
         Paint.FontMetrics metrics = paint.getFontMetrics();
         float height100 = Math.max(1f, metrics.descent - metrics.ascent);
 
@@ -317,7 +359,11 @@ public final class WidgetRenderer {
                 squeeze = 1f;
             }
             sizePx = clamp(sizePx, 13f * scaled, 420f * scaled);
-            secondsPx = config.seconds ? secondsWidth(typeface, sizePx / scaled, scaled, density) : 0f;
+            // Drawn faces keep the seconds as a system TextClock, so reserve
+            // the width the system face actually uses, not the app face's.
+            Typeface secondsFace = font.isSystem() ? typeface : Font.SYSTEM.typeface(context);
+            secondsPx = config.seconds
+                    ? secondsWidth(secondsFace, sizePx / scaled, scaled, density) : 0f;
         }
         return new float[]{sizePx / scaled, squeeze};
     }
@@ -366,6 +412,50 @@ public final class WidgetRenderer {
         probe.getPaint().getTextBounds(sample, 0, sample.length(), bounds);
         int baseline = probe.getBaseline();
         return new float[]{baseline + bounds.top, probe.getMeasuredHeight() - baseline - bounds.bottom};
+    }
+
+    /**
+     * Draws the digits of a face the platform cannot inflate, see
+     * {@link BitmapClock}: this block has ImageViews where the system face has
+     * TextClocks, and each one gets a tinted mask.
+     */
+    private static void bindDrawnBlock(Context context, RemoteViews block, Style style,
+                                       Font font, WidgetConfig config, float timeSp,
+                                       float scaled, float squeeze, int hourColor,
+                                       int minuteColor) {
+        Calendar now = Calendar.getInstance();
+        String hour = BitmapClock.hour(config.h24, now.get(Calendar.HOUR_OF_DAY));
+        String minute = BitmapClock.twoDigits(now.get(Calendar.MINUTE));
+        float sizePx = timeSp * scaled;
+        if (style.isStacked()) {
+            draw(block, context, font, R.id.widget_hour, hour, sizePx, style.letterSpacing,
+                    squeeze, hourColor);
+            draw(block, context, font, R.id.widget_minute, minute, sizePx, style.letterSpacing,
+                    squeeze, minuteColor);
+            // The seconds widen the minute row; padding the hour row by the
+            // same amount keeps the hour at the minute's left edge.
+            float density = context.getResources().getDisplayMetrics().density;
+            int pad = config.seconds
+                    ? Math.round(secondsWidth(Font.SYSTEM.typeface(context), timeSp, scaled,
+                            density))
+                    : 0;
+            block.setViewPadding(R.id.clock_hour_row, 0, 0, pad, 0);
+        } else {
+            draw(block, context, font, R.id.widget_time_hour, hour, sizePx, style.letterSpacing,
+                    squeeze, hourColor);
+            draw(block, context, font, R.id.widget_time_colon, ":", sizePx, style.letterSpacing,
+                    squeeze, hourColor);
+            draw(block, context, font, R.id.widget_time_minute, minute, sizePx,
+                    style.letterSpacing, squeeze, minuteColor);
+        }
+    }
+
+    private static void draw(RemoteViews views, Context context, Font font, int viewId,
+                             String text, float sizePx, float letterSpacing, float scaleX,
+                             int color) {
+        views.setImageViewBitmap(viewId,
+                BitmapClock.text(context, font, text, sizePx, letterSpacing, scaleX));
+        views.setColorStateList(viewId, "setImageTintList", ColorStateList.valueOf(color));
     }
 
     private static void setClockFormat(RemoteViews views, int viewId, String format) {

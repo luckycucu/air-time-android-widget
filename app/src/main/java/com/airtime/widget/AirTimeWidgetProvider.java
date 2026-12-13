@@ -33,5 +33,11 @@ public abstract class AirTimeWidgetProvider extends AppWidgetProvider {
         for (int id : appWidgetIds) {
             WidgetConfig.forget(context, id);
         }
+        MinuteAlarm.sync(context);
+    }
+
+    @Override
+    public void onDisabled(Context context) {
+        MinuteAlarm.sync(context);
     }
 }

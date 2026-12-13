@@ -37,4 +37,10 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.pin_unsupported, Toast.LENGTH_LONG).show();
         }
     }
+
+    @Override
+    protected void onDestroy() {
+        editor.release();
+        super.onDestroy();
+    }
 }

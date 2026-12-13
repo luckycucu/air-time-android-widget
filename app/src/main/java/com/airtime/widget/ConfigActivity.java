@@ -57,4 +57,12 @@ public class ConfigActivity extends AppCompatActivity {
         setResult(RESULT_OK, result);
         finish();
     }
+
+    @Override
+    protected void onDestroy() {
+        if (editor != null) {
+            editor.release();
+        }
+        super.onDestroy();
+    }
 }

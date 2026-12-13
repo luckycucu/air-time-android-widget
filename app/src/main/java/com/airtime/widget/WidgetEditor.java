@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -93,6 +95,7 @@ public final class WidgetEditor {
     private MaterialSwitch swDate;
     private MaterialSwitch swWeekday;
     private EditText inputLabel;
+    private TextView fontHint;
     private TextView toneAuto;
     private TextView toneLight;
     private TextView toneDark;
@@ -107,6 +110,16 @@ public final class WidgetEditor {
     private boolean binding;
     private int lastPagerWidth;
     private int lastPagerHeight;
+
+    /** A drawn face is a picture, so the preview has to redraw on the minute. */
+    private final Handler minuteTicker = new Handler(Looper.getMainLooper());
+    private final Runnable minuteRebind = new Runnable() {
+        @Override
+        public void run() {
+            rebindPages();
+            minuteTicker.postDelayed(this, millisToNextMinute());
+        }
+    };
 
     private static final class ColorSwatch {
         final ColorDotView view;
@@ -151,6 +164,7 @@ public final class WidgetEditor {
         swDate = root.findViewById(R.id.sw_date);
         swWeekday = root.findViewById(R.id.sw_weekday);
         inputLabel = root.findViewById(R.id.input_label);
+        fontHint = root.findViewById(R.id.font_hint);
         toneAuto = root.findViewById(R.id.tone_auto);
         toneLight = root.findViewById(R.id.tone_light);
         toneDark = root.findViewById(R.id.tone_dark);
@@ -207,6 +221,16 @@ public final class WidgetEditor {
                 rebindPages();
             }
         });
+        minuteTicker.postDelayed(minuteRebind, millisToNextMinute());
+    }
+
+    /** Stops the preview redraw; the host activity calls this when it goes away. */
+    public void release() {
+        minuteTicker.removeCallbacks(minuteRebind);
+    }
+
+    private static long millisToNextMinute() {
+        return 60_500L - System.currentTimeMillis() % 60_000L;
     }
 
     private void wire() {
@@ -325,6 +349,7 @@ public final class WidgetEditor {
         updateToneSelection();
         updateBackgroundSelection();
         updateBackgroundSummary();
+        fontHint.setVisibility(Font.of(config.font).isSystem() ? View.GONE : View.VISIBLE);
         duoColors.setVisibility(config.duo ? View.VISIBLE : View.GONE);
         hourRow.refresh();
         minuteRow.refresh();
