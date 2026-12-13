@@ -28,13 +28,5 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp" />
-
-        <TextView
-            style="@style/AirCaption"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:gravity="center"
-            android:text="@string/power_note" />
     </LinearLayout>
 </ScrollView>

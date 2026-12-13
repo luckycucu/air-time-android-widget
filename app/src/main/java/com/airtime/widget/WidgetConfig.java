@@ -44,6 +44,10 @@ public final class WidgetConfig {
     public boolean duo = false;
     public int hourColor = COLOR_AUTO;
     public int minuteColor = COLOR_AUTO;
+    public int colonColor = COLOR_AUTO;
+    public int dateColor = COLOR_AUTO;
+    public int weekdayColor = COLOR_AUTO;
+    public int secondsColor = COLOR_AUTO;
     public int datePosition = DATE_BOTTOM;
     public int dateFormat = FORMAT_MD;
     public int tone = TONE_AUTO;
@@ -111,6 +115,10 @@ public final class WidgetConfig {
         c.duo = duo;
         c.hourColor = hourColor;
         c.minuteColor = minuteColor;
+        c.colonColor = colonColor;
+        c.dateColor = dateColor;
+        c.weekdayColor = weekdayColor;
+        c.secondsColor = secondsColor;
         c.datePosition = datePosition;
         c.dateFormat = dateFormat;
         c.tone = tone;
@@ -215,6 +223,10 @@ public final class WidgetConfig {
         c.duo = p.getBoolean(prefix + "duo", c.duo);
         c.hourColor = p.getInt(prefix + "hourColor", c.hourColor);
         c.minuteColor = p.getInt(prefix + "minuteColor", c.minuteColor);
+        c.colonColor = p.getInt(prefix + "colonColor", c.colonColor);
+        c.dateColor = p.getInt(prefix + "dateColor", c.dateColor);
+        c.weekdayColor = p.getInt(prefix + "weekdayColor", c.weekdayColor);
+        c.secondsColor = p.getInt(prefix + "secondsColor", c.secondsColor);
         c.datePosition = p.getInt(prefix + "datePosition", c.datePosition);
         c.dateFormat = p.getInt(prefix + "dateFormat", c.dateFormat);
         c.tone = p.getInt(prefix + "tone", c.tone);
@@ -237,6 +249,10 @@ public final class WidgetConfig {
                 .putBoolean(prefix + "duo", duo)
                 .putInt(prefix + "hourColor", hourColor)
                 .putInt(prefix + "minuteColor", minuteColor)
+                .putInt(prefix + "colonColor", colonColor)
+                .putInt(prefix + "dateColor", dateColor)
+                .putInt(prefix + "weekdayColor", weekdayColor)
+                .putInt(prefix + "secondsColor", secondsColor)
                 .putInt(prefix + "datePosition", datePosition)
                 .putInt(prefix + "dateFormat", dateFormat)
                 .putInt(prefix + "tone", tone)

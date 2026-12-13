@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AirTime</string>
-    <string name="power_note">零权限 · 无后台 · 系统时钟驱动</string>
 
     <string name="style_light">晨光</string>
     <string name="style_twoline">双行</string>
@@ -18,14 +17,12 @@
 
     <string name="section_type">语言与字体</string>
     <string name="section_display">展示</string>
-    <string name="section_background">背景颜色</string>
-    <string name="section_text">文字颜色</string>
+    <string name="section_colors">自定义颜色</string>
 
     <string name="opt_language">语言</string>
     <string name="lang_zh">中文</string>
     <string name="lang_en">English</string>
     <string name="opt_font">字体</string>
-    <string name="font_refresh_hint">该字体在桌面由应用绘制，每分钟刷新一次；系统字体走时由系统时钟驱动，零唤醒</string>
 
     <string name="font_system">系统</string>
     <string name="font_outfit">Outfit</string>
@@ -42,11 +39,18 @@
 
     <string name="opt_24h">24 小时制</string>
     <string name="opt_seconds">显示秒</string>
-    <string name="opt_duo">双色</string>
     <string name="opt_hour_color">小时颜色</string>
     <string name="opt_minute_color">分钟颜色</string>
-    <string name="duo_hour_dialog_title">自定义小时颜色</string>
-    <string name="duo_minute_dialog_title">自定义分钟颜色</string>
+    <string name="opt_colon_color">冒号颜色</string>
+    <string name="opt_date_color">日期颜色</string>
+    <string name="opt_weekday_color">星期颜色</string>
+    <string name="opt_seconds_color">秒数颜色</string>
+    <string name="color_hour_dialog_title">自定义小时颜色</string>
+    <string name="color_minute_dialog_title">自定义分钟颜色</string>
+    <string name="color_colon_dialog_title">自定义冒号颜色</string>
+    <string name="color_date_dialog_title">自定义日期颜色</string>
+    <string name="color_weekday_dialog_title">自定义星期颜色</string>
+    <string name="color_seconds_dialog_title">自定义秒数颜色</string>
     <string name="opt_date">日期</string>
     <string name="opt_weekday">星期</string>
     <string name="opt_date_position">日期位置</string>
@@ -58,22 +62,17 @@
     <string name="fmt_dmy">日月年</string>
     <string name="fmt_dm">日月</string>
 
-    <string name="tone_auto">自动</string>
-    <string name="tone_light">浅色</string>
-    <string name="tone_dark">深色</string>
-
     <string name="label_hint">标签</string>
     <string name="label_placeholder">可选，例如 北京</string>
 
     <string name="bg_auto">自动</string>
+    <string name="opt_background">背景颜色</string>
     <string name="bg_custom">自定义</string>
     <string name="bg_transparent">透明</string>
     <string name="bg_summary_auto">自动 · 跟随样式</string>
     <string name="bg_summary_transparent">透明背景</string>
     <string name="bg_dialog_title">自定义背景颜色</string>
-    <string name="bg_hue">色相</string>
-    <string name="bg_saturation">饱和度</string>
-    <string name="bg_brightness">亮度</string>
+    <string name="color_hex_hint">#1668FF</string>
     <string name="bg_reset">恢复自动</string>
     <string name="action_apply">应用</string>
 

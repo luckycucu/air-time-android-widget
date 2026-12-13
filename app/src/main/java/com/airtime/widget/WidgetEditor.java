@@ -1,23 +1,25 @@
 package com.airtime.widget;
 
 import android.app.Activity;
-import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Adapter;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.RemoteViews;
-import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -38,7 +40,7 @@ import java.util.function.IntSupplier;
 
 /**
  * Binds the shared studio / widget configuration screen: a swipeable gallery of
- * the three faces, the display switches, the background colour and the text tone.
+ * the three faces, the display switches and the custom colours.
  */
 public final class WidgetEditor {
 
@@ -55,7 +57,7 @@ public final class WidgetEditor {
             0xFFE7EDF6
     };
 
-    private static final int[] DUO_PRESETS = {
+    private static final int[] TEXT_COLOR_PRESETS = {
             0xFFFFFFFF,
             0xFF0A1526,
             0xFF1668FF,
@@ -64,8 +66,8 @@ public final class WidgetEditor {
             0xFFFF6B6B
     };
 
-    /** The duo colour rows share the card width with their title above them. */
-    private static final float DUO_DOT_DP = 34f;
+    /** The colour rows share the card width with their title above them. */
+    private static final float COLOR_DOT_DP = 34f;
 
     private final Activity activity;
     private final View root;
@@ -86,19 +88,11 @@ public final class WidgetEditor {
     private Spinner spinnerDateFormat;
     private TextView autoChip;
     private TextView customChip;
-    private LinearLayout duoColors;
-    private ColorRow hourRow;
-    private ColorRow minuteRow;
     private MaterialSwitch swH24;
     private MaterialSwitch swSeconds;
-    private MaterialSwitch swDuo;
     private MaterialSwitch swDate;
     private MaterialSwitch swWeekday;
     private EditText inputLabel;
-    private TextView fontHint;
-    private TextView toneAuto;
-    private TextView toneLight;
-    private TextView toneDark;
     private MaterialButton pinButton;
     private TextView pinHint;
 
@@ -106,6 +100,7 @@ public final class WidgetEditor {
     private final List<View> dots = new ArrayList<>();
     private final List<TextView> tabs = new ArrayList<>();
     private final List<ColorSwatch> swatches = new ArrayList<>();
+    private final List<ColorRow> colorRows = new ArrayList<>();
 
     private boolean binding;
     private int lastPagerWidth;
@@ -160,15 +155,9 @@ public final class WidgetEditor {
         spinnerDateFormat = root.findViewById(R.id.spinner_date_format);
         swH24 = root.findViewById(R.id.sw_h24);
         swSeconds = root.findViewById(R.id.sw_seconds);
-        swDuo = root.findViewById(R.id.sw_duo);
         swDate = root.findViewById(R.id.sw_date);
         swWeekday = root.findViewById(R.id.sw_weekday);
         inputLabel = root.findViewById(R.id.input_label);
-        fontHint = root.findViewById(R.id.font_hint);
-        toneAuto = root.findViewById(R.id.tone_auto);
-        toneLight = root.findViewById(R.id.tone_light);
-        toneDark = root.findViewById(R.id.tone_dark);
-        duoColors = root.findViewById(R.id.duo_colors);
         pinButton = root.findViewById(R.id.btn_pin);
         pinHint = root.findViewById(R.id.pin_hint);
 
@@ -180,13 +169,12 @@ public final class WidgetEditor {
         buildDots();
         buildSpinners();
         buildBackgroundRow();
-        buildDuoColorRows();
+        buildColorRows();
         wire();
 
         binding = true;
         swH24.setChecked(config.h24);
         swSeconds.setChecked(config.seconds);
-        swDuo.setChecked(config.duo);
         swDate.setChecked(config.showDate);
         swWeekday.setChecked(config.showWeekday);
         inputLabel.setText(config.label);
@@ -248,13 +236,6 @@ public final class WidgetEditor {
             config.seconds = checked;
             changed();
         });
-        swDuo.setOnCheckedChangeListener((button, checked) -> {
-            if (binding) {
-                return;
-            }
-            config.duo = checked;
-            changed();
-        });
         swDate.setOnCheckedChangeListener((button, checked) -> {
             if (binding) {
                 return;
@@ -289,9 +270,6 @@ public final class WidgetEditor {
             }
         });
 
-        toneAuto.setOnClickListener(v -> setTone(WidgetConfig.TONE_AUTO));
-        toneLight.setOnClickListener(v -> setTone(WidgetConfig.TONE_LIGHT));
-        toneDark.setOnClickListener(v -> setTone(WidgetConfig.TONE_DARK));
     }
 
     private void selectStyle(int position) {
@@ -308,14 +286,6 @@ public final class WidgetEditor {
             }
         }
         updateHero();
-    }
-
-    private void setTone(int tone) {
-        if (config.tone == tone) {
-            return;
-        }
-        config.tone = tone;
-        changed();
     }
 
     private void changed() {
@@ -346,19 +316,11 @@ public final class WidgetEditor {
         for (int i = 0; i < tabs.size(); i++) {
             tabs.get(i).setSelected(i == config.style);
         }
-        updateToneSelection();
         updateBackgroundSelection();
         updateBackgroundSummary();
-        fontHint.setVisibility(Font.of(config.font).isSystem() ? View.GONE : View.VISIBLE);
-        duoColors.setVisibility(config.duo ? View.VISIBLE : View.GONE);
-        hourRow.refresh();
-        minuteRow.refresh();
-    }
-
-    private void updateToneSelection() {
-        toneAuto.setSelected(config.tone == WidgetConfig.TONE_AUTO);
-        toneLight.setSelected(config.tone == WidgetConfig.TONE_LIGHT);
-        toneDark.setSelected(config.tone == WidgetConfig.TONE_DARK);
+        for (ColorRow row : colorRows) {
+            row.refresh();
+        }
     }
 
     private void updateBackgroundSelection() {
@@ -465,6 +427,35 @@ public final class WidgetEditor {
                         changed();
                     }
                 });
+        alignSpinnerWidths(spinnerLanguage, spinnerFont, spinnerDatePosition, spinnerDateFormat);
+    }
+
+    /**
+     * Every spinner takes the width of the longest label of all of them, so the
+     * controls line up down the card instead of each sizing to its own value.
+     */
+    private void alignSpinnerWidths(Spinner... spinners) {
+        float scaled = activity.getResources().getDisplayMetrics().scaledDensity;
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        paint.setTextSize(14f * scaled);
+        int widest = 0;
+        for (Spinner spinner : spinners) {
+            Adapter adapter = spinner.getAdapter();
+            if (adapter == null) {
+                continue;
+            }
+            for (int i = 0; i < adapter.getCount(); i++) {
+                widest = Math.max(widest,
+                        Math.round(paint.measureText(String.valueOf(adapter.getItem(i)))));
+            }
+        }
+        int width = widest + dp(12f) + dp(30f) + dp(2f);
+        for (Spinner spinner : spinners) {
+            ViewGroup.LayoutParams params = spinner.getLayoutParams();
+            params.width = width;
+            spinner.setLayoutParams(params);
+        }
     }
 
     private void setupSpinner(Spinner spinner, String[] labels, int selected,
@@ -503,7 +494,8 @@ public final class WidgetEditor {
             ColorDotView dot = new ColorDotView(activity);
             dot.setDotColor(color);
             dot.setContentDescription(colorDescription(color));
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(38f), dp(38f));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(COLOR_DOT_DP),
+                    dp(COLOR_DOT_DP));
             params.setMarginEnd(dp(1f));
             dot.setLayoutParams(params);
             dot.setOnClickListener(v -> setBackground(color));
@@ -535,21 +527,30 @@ public final class WidgetEditor {
         changed();
     }
 
-    private void buildDuoColorRows() {
-        hourRow = new ColorRow(root.findViewById(R.id.duo_hour_row),
-                R.string.duo_hour_dialog_title, DUO_DOT_DP, () -> config.hourColor, color -> {
-                    if (config.hourColor != color) {
-                        config.hourColor = color;
+    private void buildColorRows() {
+        colorRows.clear();
+        addColorRow(R.id.color_hour_row, R.string.color_hour_dialog_title,
+                () -> config.hourColor, color -> config.hourColor = color);
+        addColorRow(R.id.color_minute_row, R.string.color_minute_dialog_title,
+                () -> config.minuteColor, color -> config.minuteColor = color);
+        addColorRow(R.id.color_colon_row, R.string.color_colon_dialog_title,
+                () -> config.colonColor, color -> config.colonColor = color);
+        addColorRow(R.id.color_date_row, R.string.color_date_dialog_title,
+                () -> config.dateColor, color -> config.dateColor = color);
+        addColorRow(R.id.color_weekday_row, R.string.color_weekday_dialog_title,
+                () -> config.weekdayColor, color -> config.weekdayColor = color);
+        addColorRow(R.id.color_seconds_row, R.string.color_seconds_dialog_title,
+                () -> config.secondsColor, color -> config.secondsColor = color);
+    }
+
+    private void addColorRow(int rowId, int dialogTitle, IntSupplier current, IntConsumer apply) {
+        colorRows.add(new ColorRow(root.findViewById(rowId), dialogTitle, COLOR_DOT_DP, current,
+                color -> {
+                    if (current.getAsInt() != color) {
+                        apply.accept(color);
                         changed();
                     }
-                });
-        minuteRow = new ColorRow(root.findViewById(R.id.duo_minute_row),
-                R.string.duo_minute_dialog_title, DUO_DOT_DP, () -> config.minuteColor, color -> {
-                    if (config.minuteColor != color) {
-                        config.minuteColor = color;
-                        changed();
-                    }
-                });
+                }));
     }
 
     /** A row of auto, preset and custom colours bound to one config field. */
@@ -576,7 +577,7 @@ public final class WidgetEditor {
             row.addView(autoChip, autoParams);
             autoChip.setOnClickListener(v -> apply.accept(WidgetConfig.COLOR_AUTO));
 
-            for (int color : DUO_PRESETS) {
+            for (int color : TEXT_COLOR_PRESETS) {
                 ColorDotView dot = new ColorDotView(activity);
                 dot.setDotColor(color);
                 dot.setContentDescription(colorDescription(color));
@@ -605,11 +606,11 @@ public final class WidgetEditor {
             for (ColorSwatch dot : dots) {
                 dot.view.setDotSelected(value == dot.color);
             }
-            customChip.setSelected(value != WidgetConfig.COLOR_AUTO && !isDuoPreset(value));
+            customChip.setSelected(value != WidgetConfig.COLOR_AUTO && !isTextPreset(value));
         }
 
-        private boolean isDuoPreset(int color) {
-            for (int preset : DUO_PRESETS) {
+        private boolean isTextPreset(int color) {
+            for (int preset : TEXT_COLOR_PRESETS) {
                 if (preset == color) {
                     return true;
                 }
@@ -662,67 +663,88 @@ public final class WidgetEditor {
         if (initial == WidgetConfig.COLOR_AUTO) {
             initial = activity.getColor(R.color.accent);
         }
-        float[] hsv = new float[3];
-        Color.colorToHSV(initial, hsv);
-        final int[] picked = {Color.HSVToColor(hsv)};
+        final int[] picked = {initial | 0xFF000000};
 
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(24f), dp(6f), dp(24f), 0);
+        content.setPadding(dp(24f), dp(6f), dp(24f), dp(4f));
 
-        LinearLayout previewRow = new LinearLayout(activity);
-        previewRow.setGravity(Gravity.CENTER_VERTICAL);
-        previewRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout top = new LinearLayout(activity);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setOrientation(LinearLayout.HORIZONTAL);
 
         View preview = new View(activity);
         GradientDrawable circle = new GradientDrawable();
         circle.setShape(GradientDrawable.OVAL);
         circle.setColor(picked[0]);
         preview.setBackground(circle);
-        previewRow.addView(preview, new LinearLayout.LayoutParams(dp(56f), dp(56f)));
+        top.addView(preview, new LinearLayout.LayoutParams(dp(52f), dp(52f)));
 
-        final TextView hex = new TextView(activity);
+        final EditText hex = new EditText(activity);
+        hex.setSingleLine(true);
+        hex.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        hex.setTypeface(Typeface.MONOSPACE);
         hex.setTextSize(16f);
-        hex.setTypeface(ResourcesCompat.getFont(activity, R.font.outfit_medium));
         hex.setTextColor(activity.getColor(R.color.ink));
-        LinearLayout.LayoutParams hexParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
+        hex.setHint(R.string.color_hex_hint);
+        hex.setHintTextColor(activity.getColor(R.color.muted));
+        hex.setBackgroundResource(R.drawable.bg_field);
+        hex.setPadding(dp(14f), 0, dp(14f), 0);
+        LinearLayout.LayoutParams hexParams = new LinearLayout.LayoutParams(0, dp(48f), 1f);
         hexParams.setMarginStart(dp(16f));
-        previewRow.addView(hex, hexParams);
-        content.addView(previewRow);
+        top.addView(hex, hexParams);
+        content.addView(top);
 
-        final SeekBar hue = addSlider(content, R.string.bg_hue, 360, Math.round(hsv[0]));
-        final SeekBar saturation = addSlider(content, R.string.bg_saturation, 100,
-                Math.round(hsv[1] * 100f));
-        final SeekBar brightness = addSlider(content, R.string.bg_brightness, 100,
-                Math.round(hsv[2] * 100f));
+        final ColorPanelView panel = new ColorPanelView(activity);
+        panel.setColor(picked[0]);
+        LinearLayout.LayoutParams panelParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(220f));
+        panelParams.topMargin = dp(16f);
+        content.addView(panel, panelParams);
 
-        final Runnable refresh = () -> {
-            float[] live = {hue.getProgress(), saturation.getProgress() / 100f,
-                    brightness.getProgress() / 100f};
-            picked[0] = Color.HSVToColor(live);
+        final boolean[] syncing = {false};
+        final Runnable showColor = () -> {
             circle.setColor(picked[0]);
-            hex.setText(String.format(Locale.US, "#%06X", picked[0] & 0xFFFFFF));
+            String text = formatHex(picked[0]);
+            if (text.contentEquals(hex.getText())) {
+                return;
+            }
+            syncing[0] = true;
+            hex.setText(text);
+            hex.setSelection(text.length());
+            syncing[0] = false;
         };
-        SeekBar.OnSeekBarChangeListener listener = new SeekBar.OnSeekBarChangeListener() {
+
+        panel.setOnColorChangeListener(color -> {
+            picked[0] = color;
+            showColor.run();
+        });
+        hex.addTextChangedListener(new TextWatcher() {
             @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                refresh.run();
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
 
             @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
             }
 
             @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
+            public void afterTextChanged(Editable s) {
+                if (syncing[0]) {
+                    return;
+                }
+                Integer parsed = parseHex(s.toString());
+                if (parsed == null) {
+                    return;
+                }
+                picked[0] = parsed;
+                circle.setColor(parsed);
+                syncing[0] = true;
+                panel.setColor(parsed);
+                syncing[0] = false;
             }
-        };
-        hue.setOnSeekBarChangeListener(listener);
-        saturation.setOnSeekBarChangeListener(listener);
-        brightness.setOnSeekBarChangeListener(listener);
-        refresh.run();
+        });
+        showColor.run();
 
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(titleRes)
@@ -735,29 +757,31 @@ public final class WidgetEditor {
                 .show();
     }
 
-    private SeekBar addSlider(LinearLayout parent, int labelRes, int max, int progress) {
-        LinearLayout row = new LinearLayout(activity);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, dp(16f), 0, 0);
+    private static String formatHex(int color) {
+        return String.format(Locale.US, "#%06X", color & 0xFFFFFF);
+    }
 
-        TextView label = new TextView(activity);
-        label.setText(labelRes);
-        label.setTextSize(13f);
-        label.setTextColor(activity.getColor(R.color.muted));
-        row.addView(label, new LinearLayout.LayoutParams(dp(62f),
-                LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        SeekBar bar = new SeekBar(activity);
-        bar.setMax(max);
-        bar.setProgress(progress);
-        bar.setProgressTintList(ColorStateList.valueOf(activity.getColor(R.color.accent)));
-        bar.setThumbTintList(ColorStateList.valueOf(activity.getColor(R.color.accent)));
-        row.addView(bar, new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-        parent.addView(row);
-        return bar;
+    /** Reads #RGB or #RRGGBB; returns null while the field is still incomplete. */
+    private static Integer parseHex(String text) {
+        String value = text == null ? "" : text.trim();
+        if (value.startsWith("#")) {
+            value = value.substring(1);
+        }
+        if (value.length() == 3) {
+            StringBuilder expanded = new StringBuilder(6);
+            for (int i = 0; i < 3; i++) {
+                expanded.append(value.charAt(i)).append(value.charAt(i));
+            }
+            value = expanded.toString();
+        }
+        if (value.length() != 6) {
+            return null;
+        }
+        try {
+            return 0xFF000000 | Integer.parseInt(value, 16);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private void rebindPages() {

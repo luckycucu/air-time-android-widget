@@ -119,6 +119,19 @@ public final class WidgetRenderer {
         int tertiary = light ? 0x99FFFFFF : 0x99101526;
         int accent = light ? 0xFF8FD8FF : 0xFF1668FF;
 
+        int hourColor = config.hourColor == WidgetConfig.COLOR_AUTO
+                ? primary : config.hourColor;
+        int minuteColor = config.minuteColor == WidgetConfig.COLOR_AUTO
+                ? (config.duo ? accent : primary) : config.minuteColor;
+        int colonColor = config.colonColor == WidgetConfig.COLOR_AUTO
+                ? hourColor : config.colonColor;
+        int dateColor = config.dateColor == WidgetConfig.COLOR_AUTO
+                ? secondary : config.dateColor;
+        int weekdayColor = config.weekdayColor == WidgetConfig.COLOR_AUTO
+                ? tertiary : config.weekdayColor;
+        int secondsColor = config.secondsColor == WidgetConfig.COLOR_AUTO
+                ? secondary : config.secondsColor;
+
         float padDp = clamp(Math.min(widthDp, heightDp) * 0.04f, 4.5f, 11f);
         int pad = Math.round(padDp * density);
         views.setViewPadding(R.id.widget_content, pad, pad, pad, pad);
@@ -164,8 +177,8 @@ public final class WidgetRenderer {
             dateRow = new RemoteViews(pkg, R.layout.widget_row_date);
             dateRow.setTextViewText(R.id.widget_date, config.dateText());
             dateRow.setTextViewText(R.id.widget_weekday, config.weekdayText());
-            dateRow.setTextColor(R.id.widget_date, secondary);
-            dateRow.setTextColor(R.id.widget_weekday, tertiary);
+            dateRow.setTextColor(R.id.widget_date, dateColor);
+            dateRow.setTextColor(R.id.widget_weekday, weekdayColor);
             dateRow.setTextColor(R.id.widget_dot, tertiary);
             dateRow.setTextViewTextSize(R.id.widget_date, TypedValue.COMPLEX_UNIT_SP, dateSp);
             dateRow.setTextViewTextSize(R.id.widget_weekday, TypedValue.COMPLEX_UNIT_SP,
@@ -183,13 +196,6 @@ public final class WidgetRenderer {
         boolean bitmapFace = !font.isSystem();
         RemoteViews block = new RemoteViews(pkg,
                 bitmapFace ? R.layout.clock_block_bitmap : R.layout.clock_block_system);
-        int hourColor = primary;
-        int minuteColor = primary;
-        if (config.duo) {
-            hourColor = config.hourColor == WidgetConfig.COLOR_AUTO ? primary : config.hourColor;
-            minuteColor = config.minuteColor == WidgetConfig.COLOR_AUTO
-                    ? accent : config.minuteColor;
-        }
         // The block is the tall element, so the date is pulled towards the
         // digits by shrinking the block instead of the date row.
         block.setViewPadding(R.id.clock_block, 0, dateAbove ? -tighten : 0, 0,
@@ -202,12 +208,12 @@ public final class WidgetRenderer {
         // The seconds stay a TextClock even on a drawn face: it ticks for free,
         // and one wake up per second would not be worth the drawn digits.
         int secondsView = stacked ? R.id.widget_seconds_stack : R.id.widget_seconds;
-        block.setTextColor(secondsView, secondary);
+        block.setTextColor(secondsView, secondsColor);
         block.setTextViewTextSize(secondsView, TypedValue.COMPLEX_UNIT_SP, secondsSp);
         block.setViewVisibility(secondsView, secondsVisibility);
         if (bitmapFace) {
             bindDrawnBlock(context, block, style, font, config, timeSp, scaled, squeeze,
-                    hourColor, minuteColor);
+                    hourColor, colonColor, minuteColor);
         } else if (stacked) {
             setClockFormat(block, R.id.widget_hour, config.h24 ? "HH" : "h");
             setClockFormat(block, R.id.widget_minute, "mm");
@@ -227,7 +233,7 @@ public final class WidgetRenderer {
             setClockFormat(block, R.id.widget_time_hour, config.h24 ? "HH" : "h");
             setClockFormat(block, R.id.widget_time_minute, "mm");
             block.setTextColor(R.id.widget_time_hour, hourColor);
-            block.setTextColor(R.id.widget_time_colon, hourColor);
+            block.setTextColor(R.id.widget_time_colon, colonColor);
             block.setTextColor(R.id.widget_time_minute, minuteColor);
             for (int id : new int[]{R.id.widget_time_hour, R.id.widget_time_colon,
                     R.id.widget_time_minute}) {
@@ -422,7 +428,7 @@ public final class WidgetRenderer {
     private static void bindDrawnBlock(Context context, RemoteViews block, Style style,
                                        Font font, WidgetConfig config, float timeSp,
                                        float scaled, float squeeze, int hourColor,
-                                       int minuteColor) {
+                                       int colonColor, int minuteColor) {
         Calendar now = Calendar.getInstance();
         String hour = BitmapClock.hour(config.h24, now.get(Calendar.HOUR_OF_DAY));
         String minute = BitmapClock.twoDigits(now.get(Calendar.MINUTE));
@@ -444,7 +450,7 @@ public final class WidgetRenderer {
             draw(block, context, font, R.id.widget_time_hour, hour, sizePx, style.letterSpacing,
                     squeeze, hourColor);
             draw(block, context, font, R.id.widget_time_colon, ":", sizePx, style.letterSpacing,
-                    squeeze, hourColor);
+                    squeeze, colonColor);
             draw(block, context, font, R.id.widget_time_minute, minute, sizePx,
                     style.letterSpacing, squeeze, minuteColor);
         }
