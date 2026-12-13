@@ -6,12 +6,9 @@
     <string name="style_twoline">双行</string>
     <string name="style_huge">巨幕</string>
 
-    <string name="widget_2x3_name">AirTime 2×3</string>
-    <string name="widget_4x2_name">AirTime 4×2</string>
-    <string name="widget_4x4_name">AirTime 4×3</string>
-    <string name="widget_desc_2x3">极简时钟 · 占用 2×3，可调宽到 3×3 / 4×3</string>
-    <string name="widget_desc_4x2">极简时钟 · 占用 4×2，可调高到 4×3 / 4×4</string>
-    <string name="widget_desc_4x4">极简时钟 · 占用 4×3，可调高到 4×4</string>
+    <string name="widget_2x3_name">2×3</string>
+    <string name="widget_4x2_name">4×2</string>
+    <string name="widget_4x4_name">4×3</string>
 
     <string name="hero_style_size">%1$s · 占用 %2$s</string>
 
@@ -62,20 +59,16 @@
     <string name="fmt_dmy">日月年</string>
     <string name="fmt_dm">日月</string>
 
-    <string name="label_hint">标签</string>
-    <string name="label_placeholder">可选，例如 北京</string>
-
     <string name="bg_auto">自动</string>
     <string name="opt_background">背景颜色</string>
     <string name="bg_custom">自定义</string>
     <string name="bg_transparent">透明</string>
-    <string name="bg_summary_auto">自动 · 跟随样式</string>
-    <string name="bg_summary_transparent">透明背景</string>
     <string name="bg_dialog_title">自定义背景颜色</string>
     <string name="color_hex_hint">#1668FF</string>
     <string name="bg_reset">恢复自动</string>
     <string name="action_apply">应用</string>
 
+    <string name="action_back">返回</string>
     <string name="action_pin">添加到桌面</string>
     <string name="action_save">保存</string>
     <string name="action_cancel">取消</string>

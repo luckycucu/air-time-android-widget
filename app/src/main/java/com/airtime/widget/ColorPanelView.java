@@ -78,10 +78,12 @@ final class ColorPanelView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        float pad = ringRadius + 2f * density;
-        float width = getWidth() - pad * 2f;
-        float hueTop = getHeight() - pad - hueHeight;
-        square.set(pad, pad, pad + width, hueTop - gap);
+        // The panel spans the dialog's content edge to edge, so its left and
+        // right sides line up with the preview circle above and the hex field.
+        float padY = ringRadius + 2f * density;
+        float width = getWidth();
+        float hueTop = getHeight() - padY - hueHeight;
+        square.set(0f, padY, width, hueTop - gap);
 
         clip.reset();
         clip.addRoundRect(square, corner, corner, Path.Direction.CW);
@@ -98,16 +100,26 @@ final class ColorPanelView extends View {
         canvas.restore();
         fill.setShader(null);
 
-        hueBar.set(pad, hueTop, pad + width, hueTop + hueHeight);
+        hueBar.set(0f, hueTop, width, hueTop + hueHeight);
         fill.setShader(new LinearGradient(hueBar.left, 0f, hueBar.right, 0f,
                 HUE_COLORS, null, Shader.TileMode.CLAMP));
         canvas.drawRoundRect(hueBar, hueHeight / 2f, hueHeight / 2f, fill);
         fill.setShader(null);
 
-        drawCursor(canvas, square.left + hsv[1] * square.width(),
-                square.top + (1f - hsv[2]) * square.height(), ringRadius);
-        drawCursor(canvas, hueBar.left + hsv[0] / 360f * hueBar.width(),
+        drawCursor(canvas, clampCursorX(square.left + hsv[1] * square.width()),
+                clampCursorY(square.top + (1f - hsv[2]) * square.height()), ringRadius);
+        drawCursor(canvas, clampCursorX(hueBar.left + hsv[0] / 360f * hueBar.width()),
                 hueBar.centerY(), Math.min(ringRadius, hueHeight / 2f));
+    }
+
+    /** Keeps the whole cursor ring inside the panel at its left and right edges. */
+    private float clampCursorX(float x) {
+        return Math.max(ringRadius, Math.min(getWidth() - ringRadius, x));
+    }
+
+    private float clampCursorY(float y) {
+        return Math.max(square.top + ringRadius,
+                Math.min(square.bottom - ringRadius, y));
     }
 
     private void drawCursor(Canvas canvas, float x, float y, float radius) {

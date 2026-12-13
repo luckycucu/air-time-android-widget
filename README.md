@@ -3,9 +3,9 @@
 极简、省电的桌面时间小组件。
 
 - 三种字形：晨光、双行、巨幕，在应用内左右滑动切换
-- 字体下拉切换：系统、Outfit、Nunito、Barlow、Rubik、Space Grotesk、Bahiana、JetBrains Mono、E1234、McFries、Monoton、Nabla
-- 语言下拉切换：中文 / English
-- 日期位置（上 / 下，默认下）与日期格式（年月日 / 月日 / 日月年 / 日月，默认月日），后两种按英文格式显示
+- 字体选择页：系统、Outfit、Nunito、Barlow、Rubik、Space Grotesk、Bahiana、JetBrains Mono、E1234、McFries、Monoton、Nabla
+- 语言选择页：中文 / English
+- 日期位置（上 / 下，默认下）与日期格式（年月日 / 月日 / 日月年 / 日月，默认月日）也用整页单选，后两种按英文格式显示
 - 自定义颜色（所有样式通用）：背景、小时、分钟、冒号、日期、星期、秒数各自可选「自动」、预设色或自定义，自定义支持色域面板与 Hex 输入
 - 日期紧贴时间：晨光、巨幕收紧三分之二间距，双行收紧三分之一
 - 默认纯色透明外观，无描边；背景色可自动、透明、预设或自定义
@@ -37,7 +37,7 @@ Android 12 起，桌面会用**受限 Context** 来 inflate 小组件的 RemoteV
 | 双行 | 2×3 | 宽度 3×3、4×3，高度固定 |
 | 巨幕 | 4×3 | 高度 4×4，宽度固定；数字随高度变高变窄 |
 
-桌面入口分为 4×2、2×3、4×3 三个 provider；从应用内“添加到桌面”时会按当前样式选择对应入口。入口名称、说明与预览都会标注占用的格数，例如“占用 4×3，可调高到 4×4”。
+桌面入口分为 4×2、2×3、4×3 三个 provider；从应用内“添加到桌面”时会按当前样式选择对应入口。入口名称只标注占用的格数，例如“4×3”。
 
 ## 构建
 
@@ -67,8 +67,9 @@ adb shell am start -n com.airtime.widget/.MainActivity
 - `BitmapClock`：把时间画成可着色的位图遮罩（桌面拿不到 App 字体）
 - `MinuteAlarm` / `MinuteReceiver`：位图字体每分钟重绘；全部用系统字体时自动取消
 - `WidgetKind`：4×2 / 2×3 / 4×3 三个桌面入口
-- `WidgetRenderer`：共用的 RemoteViews 渲染（按可用宽高计算字号、标签 / 日期 / 时钟块动态组装、颜色、圆角背景）
-- `WidgetEditor`：滑动样式预览、语言 / 字体下拉、显示选项与自定义颜色
+- `WidgetRenderer`：共用的 RemoteViews 渲染（按可用宽高计算字号、日期 / 时钟块动态组装、颜色、圆角背景）
+- `WidgetEditor`：滑动样式预览、选项页、显示选项与自定义颜色
+- `OptionActivity`：语言、字体、日期位置与日期格式的整页单选列表
 - `ConfigActivity`：单个小组件的配置
 - `MainActivity`：样式工作室，设置即新小组件的默认值
 - `DateChangeReceiver`：跨天 / 时区 / 解锁时刷新

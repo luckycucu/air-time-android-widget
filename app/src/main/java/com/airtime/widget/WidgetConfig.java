@@ -52,7 +52,6 @@ public final class WidgetConfig {
     public int dateFormat = FORMAT_MD;
     public int tone = TONE_AUTO;
     public int bgColor = COLOR_AUTO;
-    public String label = "";
 
     public int resolveBackground() {
         return bgColor == COLOR_AUTO ? Style.of(style).background : bgColor;
@@ -123,7 +122,6 @@ public final class WidgetConfig {
         c.dateFormat = dateFormat;
         c.tone = tone;
         c.bgColor = bgColor;
-        c.label = label;
         return c;
     }
 
@@ -231,8 +229,6 @@ public final class WidgetConfig {
         c.dateFormat = p.getInt(prefix + "dateFormat", c.dateFormat);
         c.tone = p.getInt(prefix + "tone", c.tone);
         c.bgColor = p.getInt(prefix + "bgColor", c.bgColor);
-        String label = p.getString(prefix + "label", c.label);
-        c.label = label == null ? "" : label;
         return c;
     }
 
@@ -256,7 +252,6 @@ public final class WidgetConfig {
                 .putInt(prefix + "datePosition", datePosition)
                 .putInt(prefix + "dateFormat", dateFormat)
                 .putInt(prefix + "tone", tone)
-                .putInt(prefix + "bgColor", bgColor)
-                .putString(prefix + "label", label);
+                .putInt(prefix + "bgColor", bgColor);
     }
 }

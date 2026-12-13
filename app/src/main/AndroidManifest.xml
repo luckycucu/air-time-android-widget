@@ -42,6 +42,11 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".OptionActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AirTime" />
+
+        <activity
             android:name=".ClockLaunchActivity"
             android:excludeFromRecents="true"
             android:exported="false"

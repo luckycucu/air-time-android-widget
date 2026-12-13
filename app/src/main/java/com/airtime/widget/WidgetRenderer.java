@@ -138,10 +138,6 @@ public final class WidgetRenderer {
         int pad = Math.round(padDp * density);
         views.setViewPadding(R.id.widget_content, pad, pad, pad, pad);
 
-        String label = config.label == null ? "" : config.label.trim();
-        float labelSp = clamp(widthDp * 0.03f, 7.5f, 11f);
-        float labelReserve = label.isEmpty() ? 0f : labelSp * 1.25f + 2f;
-
         float base = Math.min(widthDp, heightDp);
         float availW = Math.max(24f, widthDp - padDp * 2f);
         float dateSp = fitDateSize(context, config,
@@ -151,13 +147,13 @@ public final class WidgetRenderer {
         int gap = Math.round(DATE_ROW_GAP_DP * density);
         float dateReserve = dated ? dateSp * 1.35f + 3f : 0f;
 
-        float slotH = Math.max(24f, heightDp - padDp * 2f - labelReserve - dateReserve - 2f);
+        float slotH = Math.max(24f, heightDp - padDp * 2f - dateReserve - 2f);
         float[] fit = fitTime(context, style, font, config, availW, slotH, scaled);
         // Pulling the date towards the time frees room, so the clock is fitted
         // again with the tighter gap before the final padding is measured.
         for (int pass = 0; pass < 2; pass++) {
             float natural = naturalGap(context, font, fit[0], config, dateSp, dateAbove);
-            slotH = Math.max(24f, heightDp - padDp * 2f - labelReserve - dateReserve
+            slotH = Math.max(24f, heightDp - padDp * 2f - dateReserve
                     + style.dateTighten * natural - 2f);
             fit = fitTime(context, style, font, config, availW, slotH, scaled);
         }
@@ -165,14 +161,6 @@ public final class WidgetRenderer {
         float squeeze = fit[1];
         int tighten = Math.round(style.dateTighten
                 * naturalGap(context, font, timeSp, config, dateSp, dateAbove) * density);
-
-        RemoteViews labelRow = null;
-        if (!label.isEmpty()) {
-            labelRow = new RemoteViews(pkg, R.layout.widget_row_label);
-            labelRow.setTextViewText(R.id.widget_label, label);
-            labelRow.setTextColor(R.id.widget_label, secondary);
-            labelRow.setTextViewTextSize(R.id.widget_label, TypedValue.COMPLEX_UNIT_SP, labelSp);
-        }
 
         RemoteViews dateRow = null;
         if (dated) {
@@ -262,9 +250,6 @@ public final class WidgetRenderer {
         // A host re-applies actions onto the live view when the layout id stays
         // the same, and addView would then stack a second copy of every row.
         views.removeAllViews(R.id.widget_content);
-        if (labelRow != null) {
-            views.addView(R.id.widget_content, labelRow);
-        }
         if (dateRow != null && dateRowAbove) {
             views.addView(R.id.widget_content, dateRow);
         }

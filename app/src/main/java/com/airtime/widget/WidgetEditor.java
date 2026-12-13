@@ -1,8 +1,8 @@
 package com.airtime.widget;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
-import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
@@ -13,16 +13,15 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Adapter;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.RemoteViews;
-import android.widget.Spinner;
 import android.widget.TextView;
 
+import androidx.activity.ComponentActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.RecyclerView;
@@ -53,8 +52,8 @@ public final class WidgetEditor {
             0xFFFFFFFF,
             0xFF0B1220,
             0xFF1668FF,
-            0xFF10233D,
-            0xFFE7EDF6
+            0xFFFFB020,
+            0xFFFF6B6B
     };
 
     private static final int[] TEXT_COLOR_PRESETS = {
@@ -81,21 +80,21 @@ public final class WidgetEditor {
     private LinearLayout styleTabs;
     private LinearLayout bgRow;
     private TextView styleName;
-    private TextView bgSummary;
-    private Spinner spinnerLanguage;
-    private Spinner spinnerFont;
-    private Spinner spinnerDatePosition;
-    private Spinner spinnerDateFormat;
+    private TextView valueLanguage;
+    private TextView valueFont;
+    private TextView valueDatePosition;
+    private TextView valueDateFormat;
     private TextView autoChip;
     private TextView customChip;
     private MaterialSwitch swH24;
     private MaterialSwitch swSeconds;
     private MaterialSwitch swDate;
     private MaterialSwitch swWeekday;
-    private EditText inputLabel;
     private MaterialButton pinButton;
     private TextView pinHint;
 
+    private ActivityResultLauncher<Intent> optionLauncher;
+    private IntConsumer pendingOption;
     private StylePagerAdapter adapter;
     private final List<View> dots = new ArrayList<>();
     private final List<TextView> tabs = new ArrayList<>();
@@ -148,16 +147,14 @@ public final class WidgetEditor {
         styleTabs = root.findViewById(R.id.style_tabs);
         bgRow = root.findViewById(R.id.bg_row);
         styleName = root.findViewById(R.id.style_name);
-        bgSummary = root.findViewById(R.id.bg_summary);
-        spinnerLanguage = root.findViewById(R.id.spinner_language);
-        spinnerFont = root.findViewById(R.id.spinner_font);
-        spinnerDatePosition = root.findViewById(R.id.spinner_date_position);
-        spinnerDateFormat = root.findViewById(R.id.spinner_date_format);
+        valueLanguage = root.findViewById(R.id.value_language);
+        valueFont = root.findViewById(R.id.value_font);
+        valueDatePosition = root.findViewById(R.id.value_date_position);
+        valueDateFormat = root.findViewById(R.id.value_date_format);
         swH24 = root.findViewById(R.id.sw_h24);
         swSeconds = root.findViewById(R.id.sw_seconds);
         swDate = root.findViewById(R.id.sw_date);
         swWeekday = root.findViewById(R.id.sw_weekday);
-        inputLabel = root.findViewById(R.id.input_label);
         pinButton = root.findViewById(R.id.btn_pin);
         pinHint = root.findViewById(R.id.pin_hint);
 
@@ -165,9 +162,10 @@ public final class WidgetEditor {
         pinButton.setVisibility(studioVisibility);
         pinHint.setVisibility(studioVisibility);
 
+        registerOptionLauncher();
         buildStyleTabs();
         buildDots();
-        buildSpinners();
+        buildOptions();
         buildBackgroundRow();
         buildColorRows();
         wire();
@@ -177,8 +175,6 @@ public final class WidgetEditor {
         swSeconds.setChecked(config.seconds);
         swDate.setChecked(config.showDate);
         swWeekday.setChecked(config.showWeekday);
-        inputLabel.setText(config.label);
-        inputLabel.setSelection(inputLabel.getText() == null ? 0 : inputLabel.getText().length());
         binding = false;
 
         updateHero();
@@ -250,26 +246,6 @@ public final class WidgetEditor {
             config.showWeekday = checked;
             changed();
         });
-
-        inputLabel.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                if (binding) {
-                    return;
-                }
-                config.label = s.toString();
-                changed();
-            }
-        });
-
     }
 
     private void selectStyle(int position) {
@@ -316,8 +292,8 @@ public final class WidgetEditor {
         for (int i = 0; i < tabs.size(); i++) {
             tabs.get(i).setSelected(i == config.style);
         }
+        refreshOptionValues();
         updateBackgroundSelection();
-        updateBackgroundSummary();
         for (ColorRow row : colorRows) {
             row.refresh();
         }
@@ -329,20 +305,6 @@ public final class WidgetEditor {
             swatch.view.setDotSelected(config.bgColor == swatch.color);
         }
         customChip.setSelected(isCustomColor());
-    }
-
-    private void updateBackgroundSummary() {
-        int background = config.resolveBackground();
-        if (config.bgColor == WidgetConfig.COLOR_AUTO) {
-            bgSummary.setText(R.string.bg_summary_auto);
-        } else if (Color.alpha(background) == 0) {
-            bgSummary.setText(R.string.bg_summary_transparent);
-        } else {
-            String hex = String.format(Locale.US, "#%06X", background & 0xFFFFFF);
-            bgSummary.setText(isCustomColor()
-                    ? activity.getString(R.string.bg_custom) + " · " + hex
-                    : hex);
-        }
     }
 
     private boolean isCustomColor() {
@@ -389,93 +351,109 @@ public final class WidgetEditor {
         }
     }
 
-    private void buildSpinners() {
+    /**
+     * The option rows open a full page of choices, so a long list such as the
+     * twelve fonts stays readable instead of opening a tall dropdown.
+     */
+    private void buildOptions() {
         Font[] fonts = Font.values();
         String[] fontLabels = new String[fonts.length];
         for (int i = 0; i < fonts.length; i++) {
             fontLabels[i] = activity.getString(fonts[i].label);
         }
-        setupSpinner(spinnerLanguage, new String[]{
+        bindOptionRow(R.id.row_language, R.string.opt_language, new String[]{
                         activity.getString(R.string.lang_zh), activity.getString(R.string.lang_en)},
-                config.language, value -> {
+                () -> config.language, value -> {
                     if (config.language != value) {
                         config.language = value;
                         changed();
                     }
                 });
-        setupSpinner(spinnerFont, fontLabels, config.font, value -> {
-            if (config.font != value) {
-                config.font = value;
-                changed();
-            }
-        });
-        setupSpinner(spinnerDatePosition, new String[]{
+        bindOptionRow(R.id.row_font, R.string.opt_font, fontLabels,
+                () -> config.font, value -> {
+                    if (config.font != value) {
+                        config.font = value;
+                        changed();
+                    }
+                });
+        bindOptionRow(R.id.row_date_position, R.string.opt_date_position, new String[]{
                         activity.getString(R.string.date_pos_top),
                         activity.getString(R.string.date_pos_bottom)},
-                config.datePosition, value -> {
+                () -> config.datePosition, value -> {
                     if (config.datePosition != value) {
                         config.datePosition = value;
                         changed();
                     }
                 });
-        setupSpinner(spinnerDateFormat, new String[]{
+        bindOptionRow(R.id.row_date_format, R.string.opt_date_format, new String[]{
                         activity.getString(R.string.fmt_ymd), activity.getString(R.string.fmt_md),
                         activity.getString(R.string.fmt_dmy), activity.getString(R.string.fmt_dm)},
-                config.dateFormat, value -> {
+                () -> config.dateFormat, value -> {
                     if (config.dateFormat != value) {
                         config.dateFormat = value;
                         changed();
                     }
                 });
-        alignSpinnerWidths(spinnerLanguage, spinnerFont, spinnerDatePosition, spinnerDateFormat);
     }
 
-    /**
-     * Every spinner takes the width of the longest label of all of them, so the
-     * controls line up down the card instead of each sizing to its own value.
-     */
-    private void alignSpinnerWidths(Spinner... spinners) {
-        float scaled = activity.getResources().getDisplayMetrics().scaledDensity;
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        paint.setTextSize(14f * scaled);
-        int widest = 0;
-        for (Spinner spinner : spinners) {
-            Adapter adapter = spinner.getAdapter();
-            if (adapter == null) {
-                continue;
-            }
-            for (int i = 0; i < adapter.getCount(); i++) {
-                widest = Math.max(widest,
-                        Math.round(paint.measureText(String.valueOf(adapter.getItem(i)))));
-            }
-        }
-        int width = widest + dp(12f) + dp(30f) + dp(2f);
-        for (Spinner spinner : spinners) {
-            ViewGroup.LayoutParams params = spinner.getLayoutParams();
-            params.width = width;
-            spinner.setLayoutParams(params);
-        }
+    private void bindOptionRow(int rowId, int titleRes, String[] labels, IntSupplier selected,
+                               IntConsumer apply) {
+        root.findViewById(rowId).setOnClickListener(
+                v -> openOptions(titleRes, labels, selected.getAsInt(), apply));
     }
 
-    private void setupSpinner(Spinner spinner, String[] labels, int selected,
-                              IntConsumer onSelect) {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, R.layout.spinner_item, labels);
-        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
-        spinner.setAdapter(adapter);
-        spinner.setSelection(selected, false);
-        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (!binding) {
-                    onSelect.accept(position);
-                }
-            }
+    private void registerOptionLauncher() {
+        if (!(activity instanceof ComponentActivity)) {
+            return;
+        }
+        optionLauncher = ((ComponentActivity) activity).registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(), result -> {
+                    IntConsumer apply = pendingOption;
+                    pendingOption = null;
+                    if (apply == null || result.getResultCode() != Activity.RESULT_OK
+                            || result.getData() == null) {
+                        return;
+                    }
+                    int selected = result.getData().getIntExtra(OptionActivity.EXTRA_SELECTED, -1);
+                    if (selected >= 0) {
+                        apply.accept(selected);
+                    }
+                });
+    }
 
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
+    private void openOptions(int titleRes, String[] labels, int selected, IntConsumer apply) {
+        if (optionLauncher == null) {
+            return;
+        }
+        pendingOption = apply;
+        Intent intent = new Intent(activity, OptionActivity.class);
+        intent.putExtra(OptionActivity.EXTRA_TITLE, activity.getString(titleRes));
+        intent.putExtra(OptionActivity.EXTRA_LABELS, labels);
+        intent.putExtra(OptionActivity.EXTRA_SELECTED, selected);
+        optionLauncher.launch(intent);
+    }
+
+    private void refreshOptionValues() {
+        valueLanguage.setText(activity.getString(config.language == WidgetConfig.LANG_EN
+                ? R.string.lang_en : R.string.lang_zh));
+        valueFont.setText(activity.getString(Font.of(config.font).label));
+        valueDatePosition.setText(activity.getString(
+                config.datePosition == WidgetConfig.DATE_TOP
+                        ? R.string.date_pos_top : R.string.date_pos_bottom));
+        valueDateFormat.setText(activity.getString(dateFormatLabel(config.dateFormat)));
+    }
+
+    private static int dateFormatLabel(int format) {
+        switch (format) {
+            case WidgetConfig.FORMAT_YMD:
+                return R.string.fmt_ymd;
+            case WidgetConfig.FORMAT_DMY:
+                return R.string.fmt_dmy;
+            case WidgetConfig.FORMAT_DM:
+                return R.string.fmt_dm;
+            default:
+                return R.string.fmt_md;
+        }
     }
 
     private void buildBackgroundRow() {
@@ -667,7 +645,20 @@ public final class WidgetEditor {
 
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(24f), dp(6f), dp(24f), dp(4f));
+        content.setPadding(dp(24f), dp(8f), dp(24f), dp(4f));
+
+        TextView title = new TextView(activity);
+        title.setText(titleRes);
+        title.setGravity(Gravity.CENTER);
+        title.setTextSize(20f);
+        title.setTypeface(ResourcesCompat.getFont(activity, R.font.outfit_medium));
+        title.setTextColor(activity.getColor(R.color.ink));
+        title.setIncludeFontPadding(false);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        titleParams.bottomMargin = dp(20f);
+        content.addView(title, titleParams);
 
         LinearLayout top = new LinearLayout(activity);
         top.setGravity(Gravity.CENTER_VERTICAL);
@@ -747,7 +738,6 @@ public final class WidgetEditor {
         showColor.run();
 
         new MaterialAlertDialogBuilder(activity)
-                .setTitle(titleRes)
                 .setView(content)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setNeutralButton(R.string.bg_reset,

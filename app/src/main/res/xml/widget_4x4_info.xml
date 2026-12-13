@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:configure="com.airtime.widget.ConfigActivity"
-    android:description="@string/widget_desc_4x4"
     android:initialLayout="@layout/widget_preview_large"
     android:maxResizeHeight="420dp"
     android:maxResizeWidth="320dp"

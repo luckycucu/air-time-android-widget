@@ -16,7 +16,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:format12Hour="h:mm"
+            android:format12Hour="HH:mm"
             android:format24Hour="HH:mm"
             android:includeFontPadding="false"
             android:letterSpacing="0.015"
@@ -50,7 +50,7 @@
                 android:paddingStart="6dp"
                 android:paddingEnd="6dp"
                 android:text="·"
-                android:textColor="#80FFFFFF"
+                android:textColor="#99FFFFFF"
                 android:textSize="16sp" />
 
             <TextClock

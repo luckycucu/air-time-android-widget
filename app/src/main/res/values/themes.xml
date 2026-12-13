@@ -48,6 +48,12 @@
         <item name="android:textSize">15sp</item>
     </style>
 
+    <style name="AirRowValue">
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
     <style name="AirCaption">
         <item name="android:textColor">@color/muted</item>
         <item name="android:textSize">12.5sp</item>

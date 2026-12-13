@@ -80,14 +80,17 @@
         android:paddingBottom="2dp">
 
         <LinearLayout
+            android:id="@+id/row_language"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
+            android:minHeight="48dp"
             android:orientation="horizontal"
             android:paddingStart="16dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="6dp">
+            android:paddingEnd="12dp">
 
             <TextView
                 style="@style/AirRowTitle"
@@ -96,23 +99,32 @@
                 android:layout_weight="1"
                 android:text="@string/opt_language" />
 
-            <androidx.appcompat.widget.AppCompatSpinner
-                android:id="@+id/spinner_language"
+            <TextView
+                android:id="@+id/value_language"
+                style="@style/AirRowValue"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_spinner"
-                android:spinnerMode="dropdown" />
+                android:layout_height="wrap_content" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_right" />
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/row_font"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
+            android:minHeight="48dp"
             android:orientation="horizontal"
             android:paddingStart="16dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="6dp">
+            android:paddingEnd="12dp">
 
             <TextView
                 style="@style/AirRowTitle"
@@ -121,12 +133,18 @@
                 android:layout_weight="1"
                 android:text="@string/opt_font" />
 
-            <androidx.appcompat.widget.AppCompatSpinner
-                android:id="@+id/spinner_font"
+            <TextView
+                android:id="@+id/value_font"
+                style="@style/AirRowValue"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_spinner"
-                android:spinnerMode="dropdown" />
+                android:layout_height="wrap_content" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_right" />
         </LinearLayout>
 
     </LinearLayout>
@@ -214,14 +232,17 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/row_date_position"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
+            android:minHeight="48dp"
             android:orientation="horizontal"
             android:paddingStart="16dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="6dp">
+            android:paddingEnd="12dp">
 
             <TextView
                 style="@style/AirRowTitle"
@@ -230,23 +251,32 @@
                 android:layout_weight="1"
                 android:text="@string/opt_date_position" />
 
-            <androidx.appcompat.widget.AppCompatSpinner
-                android:id="@+id/spinner_date_position"
+            <TextView
+                android:id="@+id/value_date_position"
+                style="@style/AirRowValue"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_spinner"
-                android:spinnerMode="dropdown" />
+                android:layout_height="wrap_content" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_right" />
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/row_date_format"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
+            android:minHeight="48dp"
             android:orientation="horizontal"
             android:paddingStart="16dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="6dp">
+            android:paddingEnd="12dp">
 
             <TextView
                 style="@style/AirRowTitle"
@@ -255,12 +285,18 @@
                 android:layout_weight="1"
                 android:text="@string/opt_date_format" />
 
-            <androidx.appcompat.widget.AppCompatSpinner
-                android:id="@+id/spinner_date_format"
+            <TextView
+                android:id="@+id/value_date_format"
+                style="@style/AirRowValue"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_spinner"
-                android:spinnerMode="dropdown" />
+                android:layout_height="wrap_content" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_right" />
         </LinearLayout>
 
         <LinearLayout
@@ -283,42 +319,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:trackDecorationTint="@android:color/transparent" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
-
-            <TextView
-                style="@style/AirRowTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/label_hint" />
-
-            <EditText
-                android:id="@+id/input_label"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="18dp"
-                android:layout_weight="1"
-                android:background="@null"
-                android:gravity="end"
-                android:hint="@string/label_placeholder"
-                android:imeOptions="actionDone"
-                android:inputType="text"
-                android:maxLength="16"
-                android:maxLines="1"
-                android:minHeight="48dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:singleLine="true"
-                android:textColor="@color/ink"
-                android:textColorHint="@color/muted"
-                android:textSize="15sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -360,16 +360,6 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal" />
         </HorizontalScrollView>
-
-        <TextView
-            android:id="@+id/bg_summary"
-            style="@style/AirCaption"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="16dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="16dp"
-            android:text="@string/bg_summary_auto" />
 
         <TextView
             style="@style/AirRowTitle"
