@@ -2,6 +2,7 @@ package com.airtime.widget;
 
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.widget.RemoteViews;
@@ -12,6 +13,11 @@ import androidx.appcompat.app.AppCompatActivity;
 public class MainActivity extends AppCompatActivity {
 
     private WidgetEditor editor;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

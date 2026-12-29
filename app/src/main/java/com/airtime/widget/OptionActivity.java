@@ -1,6 +1,7 @@
 package com.airtime.widget;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -22,6 +23,11 @@ public class OptionActivity extends AppCompatActivity {
     static final String EXTRA_SELECTED = "com.airtime.widget.extra.SELECTED";
     /** Optional {@link Font} index per row, to show a sample in that face. */
     static final String EXTRA_FONT_IDS = "com.airtime.widget.extra.FONT_IDS";
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {

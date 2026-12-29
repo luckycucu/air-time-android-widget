@@ -2,6 +2,7 @@ package com.airtime.widget;
 
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProviderInfo;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -14,6 +15,11 @@ public class ConfigActivity extends AppCompatActivity {
     private int widgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
     private WidgetEditor editor;
     private WidgetKind kind = WidgetKind.WIDE;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -39,7 +45,9 @@ public class ConfigActivity extends AppCompatActivity {
             kind = WidgetKind.fromProvider(info.provider.getClassName());
         }
 
-        WidgetConfig config = WidgetConfig.load(this, widgetId);
+        WidgetConfig config = savedInstanceState != null && savedInstanceState.containsKey("style")
+                ? WidgetConfig.readState(savedInstanceState)
+                : WidgetConfig.load(this, widgetId);
         editor = new WidgetEditor(this, findViewById(R.id.editor), config, widgetId);
         editor.bind();
 
@@ -56,6 +64,14 @@ public class ConfigActivity extends AppCompatActivity {
         result.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
         setResult(RESULT_OK, result);
         finish();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (editor != null) {
+            editor.config().writeState(outState);
+        }
     }
 
     @Override

@@ -82,6 +82,7 @@ public final class WidgetEditor {
     private TextView styleName;
     private TextView valueLanguage;
     private TextView valueFont;
+    private TextView valueInterfaceLanguage;
     private TextView valueDatePosition;
     private TextView valueDateFormat;
     private TextView autoChip;
@@ -149,6 +150,7 @@ public final class WidgetEditor {
         styleName = root.findViewById(R.id.style_name);
         valueLanguage = root.findViewById(R.id.value_language);
         valueFont = root.findViewById(R.id.value_font);
+        valueInterfaceLanguage = root.findViewById(R.id.value_interface_language);
         valueDatePosition = root.findViewById(R.id.value_date_position);
         valueDateFormat = root.findViewById(R.id.value_date_format);
         swH24 = root.findViewById(R.id.sw_h24);
@@ -361,7 +363,7 @@ public final class WidgetEditor {
         for (int i = 0; i < fonts.length; i++) {
             fontLabels[i] = activity.getString(fonts[i].label);
         }
-        bindOptionRow(R.id.row_language, R.string.opt_language, new String[]{
+        bindOptionRow(R.id.row_date_language, R.string.opt_date_language, new String[]{
                         activity.getString(R.string.lang_zh), activity.getString(R.string.lang_en)},
                 () -> config.language, value -> {
                     if (config.language != value) {
@@ -380,6 +382,21 @@ public final class WidgetEditor {
                         changed();
                     }
                 }, fontIds);
+        bindOptionRow(R.id.row_interface_language, R.string.opt_interface_language,
+                new String[]{
+                        activity.getString(R.string.lang_follow_system),
+                        activity.getString(R.string.lang_zh_simplified),
+                        activity.getString(R.string.lang_en)},
+                () -> AppLanguage.getChoice(activity), value -> {
+                    if (AppLanguage.getChoice(activity) != value) {
+                        AppLanguage.setChoice(activity, value);
+                        if (AppLanguage.isEnglish(activity) && config.language != WidgetConfig.LANG_EN) {
+                            config.language = WidgetConfig.LANG_EN;
+                            changed();
+                        }
+                        activity.recreate();
+                    }
+                });
         bindOptionRow(R.id.row_date_position, R.string.opt_date_position, new String[]{
                         activity.getString(R.string.date_pos_top),
                         activity.getString(R.string.date_pos_bottom)},
@@ -450,6 +467,8 @@ public final class WidgetEditor {
         valueLanguage.setText(activity.getString(config.language == WidgetConfig.LANG_EN
                 ? R.string.lang_en : R.string.lang_zh));
         valueFont.setText(activity.getString(Font.of(config.font).label));
+        valueInterfaceLanguage.setText(activity.getString(
+                AppLanguage.labelRes(AppLanguage.getChoice(activity))));
         valueDatePosition.setText(activity.getString(
                 config.datePosition == WidgetConfig.DATE_TOP
                         ? R.string.date_pos_top : R.string.date_pos_bottom));

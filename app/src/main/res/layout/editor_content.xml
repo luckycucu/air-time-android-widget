@@ -80,7 +80,7 @@
         android:paddingBottom="2dp">
 
         <LinearLayout
-            android:id="@+id/row_language"
+            android:id="@+id/row_date_language"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackground"
@@ -97,7 +97,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/opt_language" />
+                android:text="@string/opt_date_language" />
 
             <TextView
                 android:id="@+id/value_language"
@@ -135,6 +135,40 @@
 
             <TextView
                 android:id="@+id/value_font"
+                style="@style/AirRowValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_right" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/row_interface_language"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                style="@style/AirRowTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/opt_interface_language" />
+
+            <TextView
+                android:id="@+id/value_interface_language"
                 style="@style/AirRowValue"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />

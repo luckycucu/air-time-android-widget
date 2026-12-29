@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AirTime</string>
+
+    <string name="style_light">晨光</string>
+    <string name="style_twoline">双行</string>
+    <string name="style_huge">巨幕</string>
+
+    <string name="widget_2x3_name">双行</string>
+    <string name="widget_4x2_name">晨光</string>
+    <string name="widget_4x4_name">巨幕</string>
+
+    <string name="hero_style_size">%1$s · 占用 %2$s</string>
+
+    <string name="section_type">语言与字体</string>
+    <string name="section_display">展示</string>
+    <string name="section_colors">自定义颜色</string>
+
+    <string name="opt_date_language">日期语言</string>
+    <string name="opt_interface_language">界面语言</string>
+    <string name="lang_follow_system">跟随系统</string>
+    <string name="lang_zh_simplified">简体中文</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="opt_font">字体</string>
+
+    <string name="font_system">跟随系统</string>
+    <string name="font_outfit">Outfit</string>
+    <string name="font_nunito">Nunito</string>
+    <string name="font_barlow">Barlow</string>
+    <string name="font_rubik">Rubik</string>
+    <string name="font_space">Space</string>
+    <string name="font_bahiana">Bahiana</string>
+    <string name="font_jetbrains">JetBrains</string>
+    <string name="font_e1234">E1234</string>
+    <string name="font_mcfries">McFries</string>
+    <string name="font_monoton">Monoton</string>
+    <string name="font_nabla">Nabla</string>
+    <string name="font_baskervville">Baskervville</string>
+    <string name="font_big_snow">Big Snow</string>
+    <string name="font_chappa">Chappa</string>
+    <string name="font_fulbo">Fulbo</string>
+    <string name="font_masego">Masego</string>
+    <string name="font_montreau">Montreau</string>
+    <string name="font_one_day">One Day</string>
+    <string name="font_pixopedia">Pixopedia</string>
+    <string name="font_pulsar">Pulsar</string>
+    <string name="font_soria">Soria</string>
+    <string name="font_sunday">Sunday</string>
+    <string name="font_this_july">This July</string>
+    <string name="font_sample" translatable="false">12345</string>
+
+    <string name="opt_24h">24 小时制</string>
+    <string name="opt_seconds">显示秒</string>
+    <string name="opt_hour_color">小时颜色</string>
+    <string name="opt_minute_color">分钟颜色</string>
+    <string name="opt_colon_color">冒号颜色</string>
+    <string name="opt_date_color">日期颜色</string>
+    <string name="opt_weekday_color">星期颜色</string>
+    <string name="opt_seconds_color">秒数颜色</string>
+    <string name="color_hour_dialog_title">自定义小时颜色</string>
+    <string name="color_minute_dialog_title">自定义分钟颜色</string>
+    <string name="color_colon_dialog_title">自定义冒号颜色</string>
+    <string name="color_date_dialog_title">自定义日期颜色</string>
+    <string name="color_weekday_dialog_title">自定义星期颜色</string>
+    <string name="color_seconds_dialog_title">自定义秒数颜色</string>
+    <string name="opt_date">日期</string>
+    <string name="opt_weekday">星期</string>
+    <string name="opt_date_position">日期位置</string>
+    <string name="date_pos_top">上</string>
+    <string name="date_pos_bottom">下</string>
+    <string name="opt_date_format">日期格式</string>
+    <string name="fmt_ymd">年月日</string>
+    <string name="fmt_md">月日</string>
+    <string name="fmt_dmy">日月年</string>
+    <string name="fmt_dm">日月</string>
+
+    <string name="bg_auto">自动</string>
+    <string name="opt_background">背景颜色</string>
+    <string name="bg_custom">自定义</string>
+    <string name="bg_transparent">透明</string>
+    <string name="bg_dialog_title">自定义背景颜色</string>
+    <string name="color_hex_hint">#1668FF</string>
+    <string name="bg_reset">恢复自动</string>
+    <string name="action_apply">应用</string>
+
+    <string name="action_back">返回</string>
+    <string name="action_pin">添加到桌面</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_close">关闭</string>
+    <string name="config_title">编辑小组件</string>
+    <string name="config_subtitle">选择样式、语言与字体</string>
+    <string name="pin_hint">若桌面不支持一键添加，请长按桌面空白处 → 小组件 → AirTime</string>
+    <string name="pin_unsupported">当前桌面不支持一键添加，请长按桌面空白处 → 小组件 → AirTime</string>
+    <string name="clock_missing">未找到可打开的时钟应用</string>
+</resources>

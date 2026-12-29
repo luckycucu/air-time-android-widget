@@ -2,26 +2,29 @@
 <resources>
     <string name="app_name">AirTime</string>
 
-    <string name="style_light">晨光</string>
-    <string name="style_twoline">双行</string>
-    <string name="style_huge">巨幕</string>
+    <string name="style_light">Morning</string>
+    <string name="style_twoline">Two-line</string>
+    <string name="style_huge">Huge</string>
 
-    <string name="widget_2x3_name">双行</string>
-    <string name="widget_4x2_name">晨光</string>
-    <string name="widget_4x4_name">巨幕</string>
+    <string name="widget_2x3_name">Two-line</string>
+    <string name="widget_4x2_name">Morning</string>
+    <string name="widget_4x4_name">Huge</string>
 
-    <string name="hero_style_size">%1$s · 占用 %2$s</string>
+    <string name="hero_style_size">%1$s · %2$s cells</string>
 
-    <string name="section_type">语言与字体</string>
-    <string name="section_display">展示</string>
-    <string name="section_colors">自定义颜色</string>
+    <string name="section_type">Language &amp; fonts</string>
+    <string name="section_display">Display</string>
+    <string name="section_colors">Colors</string>
 
-    <string name="opt_language">语言</string>
-    <string name="lang_zh">中文</string>
+    <string name="opt_date_language">Date language</string>
+    <string name="opt_interface_language">Interface language</string>
+    <string name="lang_follow_system">Follow system</string>
+    <string name="lang_zh_simplified">Chinese (Simplified)</string>
+    <string name="lang_zh">Chinese</string>
     <string name="lang_en">English</string>
-    <string name="opt_font">字体</string>
+    <string name="opt_font">Font</string>
 
-    <string name="font_system">系统</string>
+    <string name="font_system">Follow system</string>
     <string name="font_outfit">Outfit</string>
     <string name="font_nunito">Nunito</string>
     <string name="font_barlow">Barlow</string>
@@ -47,48 +50,48 @@
     <string name="font_this_july">This July</string>
     <string name="font_sample" translatable="false">12345</string>
 
-    <string name="opt_24h">24 小时制</string>
-    <string name="opt_seconds">显示秒</string>
-    <string name="opt_hour_color">小时颜色</string>
-    <string name="opt_minute_color">分钟颜色</string>
-    <string name="opt_colon_color">冒号颜色</string>
-    <string name="opt_date_color">日期颜色</string>
-    <string name="opt_weekday_color">星期颜色</string>
-    <string name="opt_seconds_color">秒数颜色</string>
-    <string name="color_hour_dialog_title">自定义小时颜色</string>
-    <string name="color_minute_dialog_title">自定义分钟颜色</string>
-    <string name="color_colon_dialog_title">自定义冒号颜色</string>
-    <string name="color_date_dialog_title">自定义日期颜色</string>
-    <string name="color_weekday_dialog_title">自定义星期颜色</string>
-    <string name="color_seconds_dialog_title">自定义秒数颜色</string>
-    <string name="opt_date">日期</string>
-    <string name="opt_weekday">星期</string>
-    <string name="opt_date_position">日期位置</string>
-    <string name="date_pos_top">上</string>
-    <string name="date_pos_bottom">下</string>
-    <string name="opt_date_format">日期格式</string>
-    <string name="fmt_ymd">年月日</string>
-    <string name="fmt_md">月日</string>
-    <string name="fmt_dmy">日月年</string>
-    <string name="fmt_dm">日月</string>
+    <string name="opt_24h">24-hour time</string>
+    <string name="opt_seconds">Show seconds</string>
+    <string name="opt_hour_color">Hour color</string>
+    <string name="opt_minute_color">Minute color</string>
+    <string name="opt_colon_color">Colon color</string>
+    <string name="opt_date_color">Date color</string>
+    <string name="opt_weekday_color">Weekday color</string>
+    <string name="opt_seconds_color">Seconds color</string>
+    <string name="color_hour_dialog_title">Custom hour color</string>
+    <string name="color_minute_dialog_title">Custom minute color</string>
+    <string name="color_colon_dialog_title">Custom colon color</string>
+    <string name="color_date_dialog_title">Custom date color</string>
+    <string name="color_weekday_dialog_title">Custom weekday color</string>
+    <string name="color_seconds_dialog_title">Custom seconds color</string>
+    <string name="opt_date">Date</string>
+    <string name="opt_weekday">Weekday</string>
+    <string name="opt_date_position">Date position</string>
+    <string name="date_pos_top">Top</string>
+    <string name="date_pos_bottom">Bottom</string>
+    <string name="opt_date_format">Date format</string>
+    <string name="fmt_ymd">Year-month-day</string>
+    <string name="fmt_md">Month-day</string>
+    <string name="fmt_dmy">Day-month-year</string>
+    <string name="fmt_dm">Day-month</string>
 
-    <string name="bg_auto">自动</string>
-    <string name="opt_background">背景颜色</string>
-    <string name="bg_custom">自定义</string>
-    <string name="bg_transparent">透明</string>
-    <string name="bg_dialog_title">自定义背景颜色</string>
+    <string name="bg_auto">Auto</string>
+    <string name="opt_background">Background color</string>
+    <string name="bg_custom">Custom</string>
+    <string name="bg_transparent">Transparent</string>
+    <string name="bg_dialog_title">Custom background color</string>
     <string name="color_hex_hint">#1668FF</string>
-    <string name="bg_reset">恢复自动</string>
-    <string name="action_apply">应用</string>
+    <string name="bg_reset">Reset to auto</string>
+    <string name="action_apply">Apply</string>
 
-    <string name="action_back">返回</string>
-    <string name="action_pin">添加到桌面</string>
-    <string name="action_save">保存</string>
-    <string name="action_cancel">取消</string>
-    <string name="action_close">关闭</string>
-    <string name="config_title">编辑小组件</string>
-    <string name="config_subtitle">选择样式、语言与字体</string>
-    <string name="pin_hint">若桌面不支持一键添加，请长按桌面空白处 → 小组件 → AirTime</string>
-    <string name="pin_unsupported">当前桌面不支持一键添加，请长按桌面空白处 → 小组件 → AirTime</string>
-    <string name="clock_missing">未找到可打开的时钟应用</string>
+    <string name="action_back">Back</string>
+    <string name="action_pin">Add to home screen</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="config_title">Edit widget</string>
+    <string name="config_subtitle">Choose style, language and font</string>
+    <string name="pin_hint">If your home screen doesn\'t support adding directly, long-press an empty area → Widgets → AirTime</string>
+    <string name="pin_unsupported">This home screen doesn\'t support adding directly; long-press an empty area → Widgets → AirTime</string>
+    <string name="clock_missing">No clock app available</string>
 </resources>

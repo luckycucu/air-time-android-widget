@@ -1,10 +1,15 @@
+<p align="center">
+  <img src="docs/imgs/icon.png" width="120" alt="AirTime icon">
+</p>
+
 # AirTime
 
 中文 | [English](README_EN.md)
 
-极简、省电的桌面时间小组件。
+极简、省电的安卓系统桌面时间小组件。
 
-> 点击桌面组件可以跳转系统时钟软件
+- 点击桌面组件可以跳转系统时钟软件
+- 可以设置字体和颜色
 
 ## 预览
 

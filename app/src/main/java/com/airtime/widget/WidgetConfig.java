@@ -3,6 +3,7 @@ package com.airtime.widget;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.os.Bundle;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -102,6 +103,53 @@ public final class WidgetConfig {
         return new SimpleDateFormat("EEEE", locale).format(new Date());
     }
 
+    public void writeState(Bundle outState) {
+        outState.putInt("style", style);
+        outState.putInt("font", font);
+        outState.putInt("language", language);
+        outState.putBoolean("h24", h24);
+        outState.putBoolean("seconds", seconds);
+        outState.putBoolean("showDate", showDate);
+        outState.putBoolean("showWeekday", showWeekday);
+        outState.putBoolean("duo", duo);
+        outState.putInt("hourColor", hourColor);
+        outState.putInt("minuteColor", minuteColor);
+        outState.putInt("colonColor", colonColor);
+        outState.putInt("dateColor", dateColor);
+        outState.putInt("weekdayColor", weekdayColor);
+        outState.putInt("secondsColor", secondsColor);
+        outState.putInt("datePosition", datePosition);
+        outState.putInt("dateFormat", dateFormat);
+        outState.putInt("tone", tone);
+        outState.putInt("bgColor", bgColor);
+    }
+
+    public static WidgetConfig readState(Bundle state) {
+        WidgetConfig c = new WidgetConfig();
+        if (state == null || !state.containsKey("style")) {
+            return c;
+        }
+        c.style = state.getInt("style", c.style);
+        c.font = state.getInt("font", c.font);
+        c.language = state.getInt("language", c.language);
+        c.h24 = state.getBoolean("h24", c.h24);
+        c.seconds = state.getBoolean("seconds", c.seconds);
+        c.showDate = state.getBoolean("showDate", c.showDate);
+        c.showWeekday = state.getBoolean("showWeekday", c.showWeekday);
+        c.duo = state.getBoolean("duo", c.duo);
+        c.hourColor = state.getInt("hourColor", c.hourColor);
+        c.minuteColor = state.getInt("minuteColor", c.minuteColor);
+        c.colonColor = state.getInt("colonColor", c.colonColor);
+        c.dateColor = state.getInt("dateColor", c.dateColor);
+        c.weekdayColor = state.getInt("weekdayColor", c.weekdayColor);
+        c.secondsColor = state.getInt("secondsColor", c.secondsColor);
+        c.datePosition = state.getInt("datePosition", c.datePosition);
+        c.dateFormat = state.getInt("dateFormat", c.dateFormat);
+        c.tone = state.getInt("tone", c.tone);
+        c.bgColor = state.getInt("bgColor", c.bgColor);
+        return c;
+    }
+
     public WidgetConfig copy() {
         WidgetConfig c = new WidgetConfig();
         c.style = style;
@@ -132,7 +180,11 @@ public final class WidgetConfig {
         if (!p.contains(prefix + "style")) {
             return loadStudio(context);
         }
-        return read(p, prefix);
+        return read(p, prefix, defaultLanguage(context));
+    }
+
+    private static int defaultLanguage(Context context) {
+        return AppLanguage.isEnglish(context) ? LANG_EN : LANG_ZH;
     }
 
     /** Whether this widget already has its own copied settings. */
@@ -142,7 +194,7 @@ public final class WidgetConfig {
 
     public static WidgetConfig loadStudio(Context context) {
         migrate(context);
-        return read(prefs(context), STUDIO);
+        return read(prefs(context), STUDIO, defaultLanguage(context));
     }
 
     public void save(Context context, int widgetId) {
@@ -209,11 +261,11 @@ public final class WidgetConfig {
         editor.putInt(SCHEMA, SCHEMA_VERSION).apply();
     }
 
-    private static WidgetConfig read(SharedPreferences p, String prefix) {
+    private static WidgetConfig read(SharedPreferences p, String prefix, int defaultLanguage) {
         WidgetConfig c = new WidgetConfig();
         c.style = p.getInt(prefix + "style", c.style);
         c.font = p.getInt(prefix + "font", c.font);
-        c.language = p.getInt(prefix + "language", c.language);
+        c.language = p.getInt(prefix + "language", defaultLanguage);
         c.h24 = p.getBoolean(prefix + "h24", c.h24);
         c.seconds = p.getBoolean(prefix + "seconds", c.seconds);
         c.showDate = p.getBoolean(prefix + "showDate", c.showDate);

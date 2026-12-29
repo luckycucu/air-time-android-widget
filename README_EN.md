@@ -1,10 +1,15 @@
+<p align="center">
+  <img src="docs/imgs/icon.png" width="120" alt="AirTime icon">
+</p>
+
 # AirTime
 
 [中文](README.md) | English
 
-A minimal, battery-friendly desktop clock widget.
+A minimal, battery-friendly Android home screen clock widget.
 
-> Tap the desktop widget to open the system clock app.
+- Tap the home screen widget to open the system clock app
+- Fonts and colors can be customized
 
 ## Preview
 
