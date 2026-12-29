@@ -1,8 +1,16 @@
 # AirTime
 
+中文 | [English](README_EN.md)
+
 极简、省电的桌面时间小组件。
 
-预览
+> 点击桌面组件可以跳转系统时钟软件
+
+## 预览
+
+| 晨光 | 双行 | 巨幕 |
+| :---: | :---: | :---: |
+| ![晨光](docs/imgs/morning.png) | ![双行](docs/imgs/two-line.png) | ![巨幕](docs/imgs/huge.png) |
 
 ## 字体与桌面
 
@@ -32,3 +40,7 @@ Outfit、Nunito、Barlow、Rubik、Space Grotesk、Bahiana、JetBrains Mono、E1
 麦当劳薯条体（McFries）由麦当劳出品，可免费商用。
 
 Baskervville、Big Snow、Chappa、Fulbo、Masego、Montreau、One Day、Pixopedia、Pulsar、Soria、Sunday、This July 来自喵闪字库的字体包，均为可商用字体。
+
+## 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源。
