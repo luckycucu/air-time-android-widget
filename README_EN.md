@@ -17,6 +17,10 @@ A minimal, battery-friendly Android home screen clock widget.
 | :---: | :---: | :---: |
 | ![Morning](docs/imgs/morning.png) | ![Two-line](docs/imgs/two-line.png) | ![Huge](docs/imgs/huge.png) |
 
+## Installation
+
+Download the latest APK from [Releases](https://github.com/luckycucu/air-time-android-widget/releases) and install it.
+
 ## Fonts and rendering
 
 | Font | Desktop implementation | Cost |

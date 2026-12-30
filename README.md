@@ -17,6 +17,10 @@
 | :---: | :---: | :---: |
 | ![晨光](docs/imgs/morning.png) | ![双行](docs/imgs/two-line.png) | ![巨幕](docs/imgs/huge.png) |
 
+## 安装
+
+到 [Releases](https://github.com/luckycucu/air-time-android-widget/releases) 下载最新安装包（APK）并安装。
+
 ## 字体与桌面
 
 | 字体 | 桌面实现 | 开销 |
