@@ -48,4 +48,4 @@ Baskervville, Big Snow, Chappa, Fulbo, Masego, Montreau, One Day, Pixopedia, Pul
 
 ## License
 
-This project is open source under the [MIT License](LICENSE).
+The code in this project is open source under the [MIT License](LICENSE).
